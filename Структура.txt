@@ -1,0 +1,54 @@
+archive/
+│
+├── index.php                 # 🚪 ТОЧКА ВХОДА (просто подключает Project/index.php)
+│
+├── Project/                  # 💻 ИСПОЛНЯЕМЫЕ ФАЙЛЫ ПРОГРАММЫ (Только код)
+│   ├── index.php             # Главная страница
+│   ├── person.php            # Карточка персоны
+│   ├── gallery.php           # Галерея и просмотр фото (объединенный)
+│   ├── document.php          # Просмотр документа
+│   ├── tree.php              # Родословное древо
+│   ├── admin.php             # Админ-панель
+│   │
+│   ├── includes/             # ⚙️ ЯДРО PHP
+│   │   ├── config.php        # НАСТРОЙКИ ПУТЕЙ (Критически важно!)
+│   │   ├── functions.php     # Вспомогательные функции
+│   │   ├── header.php        # Общая шапка
+│   │   ├── footer.php        # Общий подвал
+│   │   ├── auth.php          # Проверка пароля для админки
+│   │   └── save_data.php     # Обработчик сохранения persons.json
+│   │
+│   ├── css/                  # 🎨 СТИЛИ
+│   │   ├── common.css
+│   │   ├── style.css
+│   │   ├── person.css
+│   │   ├── gallery.css       # Объединенный (бывшие photo.css + person-photos.css)
+│   │   ├── document.css
+│   │   ├── tree.css
+│   │   └── admin.css
+│   │
+│   └── js/                   # ⚡ СКРИПТЫ
+│       ├── search.js
+│       ├── person.js
+│       ├── person-photos.js
+│       ├── photo.js
+│       ├── document.js
+│       ├── FamilyTreeApp.js
+│       ├── GraphRenderer.js
+│       ├── GEDCOMParser.js
+│       ├── admin-main.js
+│       ├── admin-core.js
+│       ├── admin-data.js
+│       ├── admin-ui.js
+│       ├── admin-forms.js
+│       ├── admin-linking.js
+│       └── admin-import-export.js
+│
+├── Data/                     # 🗄️ ДАННЫЕ (Редактируется программой)
+│   └── persons.json          # Основная база данных (Нужны права на запись для PHP!)
+│
+└── Doc/                      # 📁 ПОЛЬЗОВАТЕЛЬСКИЕ ФАЙЛЫ (Загружаются вручную)
+    ├── photos/               # Фотографии (.jpg, .png, .webp)
+    ├── documents/            # Документы (.pdf, .docx, .txt)
+    └── GEDCOM/               # 🔄 НОВОЕ: Папка для файла древа
+        └── family.ged        # Файл родословного древа (имя может быть любым)
