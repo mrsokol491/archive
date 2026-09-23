@@ -1,0 +1,269 @@
+/* ============================================
+TREE.CSS - РОДОСЛОВНОЕ ДРЕВО
+Стили для визуализации графа связей и управления им
+============================================ */
+
+/* --- Основной контейнер страницы --- */
+.tree-page {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 80px); /* Вычет высоты хедера */
+  padding-bottom: 0;
+}
+
+/* --- Панель управления древом --- */
+.tree-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  background: white;
+  padding: var(--spacing-4);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--gray-200);
+  margin-bottom: var(--spacing-4);
+  flex-wrap: wrap;
+}
+
+.tree-controls label {
+  font-weight: 600;
+  color: var(--gray-700);
+  white-space: nowrap;
+}
+
+.tree-controls input[type="text"] {
+  flex: 1;
+  min-width: 150px;
+  padding: var(--spacing-2) var(--spacing-3);
+  border: 1px solid var(--gray-300);
+  border-radius: var(--radius-md);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+}
+
+.tree-controls input[type="text"]:focus {
+  outline: none;
+  border-color: var(--primary-500);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.btn-primary {
+  padding: var(--spacing-2) var(--spacing-4);
+  background: var(--primary-600);
+  color: white;
+  border: none;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-base);
+}
+
+.btn-primary:hover {
+  background: var(--primary-700);
+  transform: translateY(-1px);
+}
+
+.status-message {
+  font-size: 0.875rem;
+  color: var(--gray-500);
+  margin-left: auto;
+}
+
+.status-message.error {
+  color: var(--error-600);
+  font-weight: 600;
+}
+
+.status-message.success {
+  color: var(--success-600);
+  font-weight: 600;
+}
+
+/* --- Контейнер визуализации древа --- */
+.tree-visualization {
+  flex: 1;
+  background: var(--gray-50);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--gray-200);
+  position: relative;
+  overflow: hidden; /* Важно для панорамирования и зума */
+  cursor: grab;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.tree-visualization:active {
+  cursor: grabbing;
+}
+
+/* Сетка на фоне для удобства навигации */
+.tree-visualization::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: 
+    linear-gradient(var(--gray-200) 1px, transparent 1px),
+    linear-gradient(90deg, var(--gray-200) 1px, transparent 1px);
+  background-size: 40px 40px;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* SVG-контейнер внутри визуализации */
+.tree-visualization svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* --- Узлы древа (Карточки персон) --- */
+.tree-node {
+  cursor: pointer;
+  transition: all var(--transition-base);
+}
+
+.tree-node rect {
+  fill: white;
+  stroke: var(--gray-300);
+  stroke-width: 2px;
+  rx: 8px; /* Скругление углов SVG rect */
+  transition: all var(--transition-base);
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.05));
+}
+
+.tree-node:hover rect {
+  stroke: var(--primary-500);
+  stroke-width: 3px;
+  filter: drop-shadow(0 4px 8px rgba(59, 130, 246, 0.2));
+}
+
+.tree-node.highlighted rect {
+  stroke: var(--success-500);
+  stroke-width: 3px;
+  fill: var(--success-50);
+}
+
+.tree-node text {
+  font-family: var(--font-sans);
+  pointer-events: none; /* Чтобы клики проходили сквозь текст на rect */
+}
+
+.tree-node .node-name {
+  font-size: 14px;
+  font-weight: 600;
+  fill: var(--gray-800);
+}
+
+.tree-node .node-dates {
+  font-size: 12px;
+  fill: var(--gray-500);
+}
+
+.tree-node .node-id {
+  font-size: 10px;
+  fill: var(--gray-400);
+  font-family: var(--font-mono);
+}
+
+/* --- Связи (ребра графа) --- */
+.tree-edge {
+  stroke: var(--gray-400);
+  stroke-width: 2px;
+  fill: none;
+  transition: stroke var(--transition-base);
+}
+
+.tree-edge.highlighted {
+  stroke: var(--primary-500);
+  stroke-width: 3px;
+}
+
+/* --- Панель подсказки --- */
+.tree-help {
+  margin-top: var(--spacing-4);
+  padding: var(--spacing-3) var(--spacing-4);
+  background: var(--primary-50);
+  border: 1px solid var(--primary-200);
+  border-radius: var(--radius-md);
+  color: var(--primary-700);
+  font-size: 0.875rem;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+/* --- Элементы управления зумом (добавляются через JS) --- */
+.zoom-controls {
+  position: absolute;
+  bottom: var(--spacing-4);
+  right: var(--spacing-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  z-index: 10;
+}
+
+.zoom-btn {
+  width: 36px;
+  height: 36px;
+  background: white;
+  border: 1px solid var(--gray-300);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-size: 1.2rem;
+  color: var(--gray-700);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-md);
+  transition: all var(--transition-fast);
+}
+
+.zoom-btn:hover {
+  background: var(--gray-50);
+  border-color: var(--primary-500);
+  color: var(--primary-600);
+}
+
+/* --- Адаптивность --- */
+@media (max-width: 768px) {
+  .tree-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tree-controls input[type="text"] {
+    width: 100%;
+  }
+
+  .btn-primary {
+    width: 100%;
+  }
+
+  .status-message {
+    margin-left: 0;
+    text-align: center;
+  }
+
+  .tree-help {
+    font-size: 0.8rem;
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .tree-page {
+    height: calc(100vh - 60px);
+  }
+  
+  .tree-node .node-name {
+    font-size: 12px;
+  }
+  
+  .tree-node .node-dates {
+    font-size: 10px;
+  }
+}

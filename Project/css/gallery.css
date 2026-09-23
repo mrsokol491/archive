@@ -1,0 +1,686 @@
+/* ============================================
+GALLERY.CSS - ОБЪЕДИНЕННЫЕ СТИЛИ ГАЛЕРЕИ
+============================================ */
+
+/* --- Общие элементы навигации и заголовков --- */
+.person-header {
+  margin-bottom: var(--spacing-6);
+  text-align: center;
+}
+
+.person-header h1 {
+  color: var(--gray-800);
+  margin-bottom: var(--spacing-2);
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.person-header .dates {
+  color: var(--gray-500);
+  font-size: 1.1rem;
+  margin-bottom: var(--spacing-4);
+}
+
+/* --- Просмотр одной фотографии (бывший photo.css) --- */
+.photo-view {
+  padding: var(--spacing-6);
+  text-align: center;
+  background: white;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--gray-200);
+}
+
+.photo-full-container {
+  margin-bottom: var(--spacing-6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 300px;
+  background: var(--gray-50);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.photo-full {
+  max-width: 100%;
+  max-height: 70vh;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  object-fit: contain;
+  transition: transform var(--transition-slow);
+}
+
+.photo-full:hover {
+  transform: scale(1.02);
+}
+
+.photo-actions {
+  display: flex;
+  gap: var(--spacing-3);
+  justify-content: center;
+  margin-bottom: var(--spacing-6);
+  flex-wrap: wrap;
+}
+
+.action-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  padding: var(--spacing-3) var(--spacing-5);
+  background: var(--gray-100);
+  color: var(--gray-700);
+  border: 1px solid var(--gray-300);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: all var(--transition-base);
+  text-decoration: none;
+}
+
+.action-button:hover {
+  background: var(--gray-200);
+  border-color: var(--primary-500);
+  color: var(--primary-600);
+}
+
+.action-button.fullscreen { 
+  background: var(--success-500); 
+  color: white; 
+  border-color: var(--success-500); 
+}
+.action-button.fullscreen:hover { 
+  background: var(--success-600); 
+  color: white; 
+}
+
+.action-button.download { 
+  background: var(--primary-500); 
+  color: white; 
+  border-color: var(--primary-500); 
+}
+.action-button.download:hover { 
+  background: var(--primary-600); 
+  color: white; 
+}
+
+/* Список людей на фото */
+.persons-on-photo {
+  max-width: 600px;
+  margin: 0 auto;
+  text-align: left;
+  background: var(--gray-50);
+  padding: var(--spacing-5);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--gray-200);
+}
+
+.persons-on-photo h3 {
+  color: var(--gray-700);
+  margin-bottom: var(--spacing-4);
+  font-size: 1.1rem;
+  font-weight: 600;
+  border-bottom: 1px solid var(--gray-200);
+  padding-bottom: var(--spacing-2);
+}
+
+.persons-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.persons-list::-webkit-scrollbar {
+  width: 6px;
+}
+.persons-list::-webkit-scrollbar-track {
+  background: var(--gray-100);
+  border-radius: 3px;
+}
+.persons-list::-webkit-scrollbar-thumb {
+  background: var(--gray-300);
+  border-radius: 3px;
+}
+
+.person-on-photo-item {
+  margin-bottom: var(--spacing-2);
+  padding: var(--spacing-3) var(--spacing-4);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md);
+  background: white;
+  transition: all var(--transition-base);
+}
+
+.person-on-photo-item:hover {
+  background: var(--primary-50);
+  border-color: var(--primary-300);
+  transform: translateX(4px);
+}
+
+.person-on-photo-item.current-person-highlight {
+  background: var(--primary-50);
+  border-color: var(--primary-500);
+  border-left: 4px solid var(--primary-500);
+}
+
+.person-link {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-decoration: none;
+  color: inherit;
+  gap: var(--spacing-3);
+}
+
+.person-name {
+  font-weight: 600;
+  color: var(--gray-800);
+  flex: 1;
+}
+
+.person-dates {
+  color: var(--gray-500);
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.current-person-badge {
+  display: inline-block;
+  background: var(--primary-500);
+  color: white;
+  font-size: 0.75rem;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  margin-left: var(--spacing-2);
+  font-weight: 600;
+}
+
+.no-persons {
+  text-align: center;
+  color: var(--gray-500);
+  font-style: italic;
+  padding: var(--spacing-6);
+}
+
+
+/* --- Галерея фотографий персоны (бывший person-photos.css) --- */
+.gallery-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--spacing-4);
+  margin-bottom: var(--spacing-6);
+}
+
+.stat-card {
+  background: white;
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-5);
+  text-align: center;
+  border: 1px solid var(--gray-200);
+  transition: transform var(--transition-base), box-shadow var(--transition-base);
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--primary-200);
+}
+
+.stat-number {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--primary-600);
+  margin-bottom: var(--spacing-2);
+}
+
+.stat-label {
+  font-size: 0.875rem;
+  color: var(--gray-500);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+}
+
+/* Управление галереей */
+.gallery-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-5);
+  flex-wrap: wrap;
+  gap: var(--spacing-4);
+  background: white;
+  padding: var(--spacing-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--gray-200);
+}
+
+.sort-controls, .filter-controls {
+  display: flex;
+  gap: var(--spacing-3);
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.sort-select, .filter-select {
+  padding: var(--spacing-2) var(--spacing-3);
+  border: 1px solid var(--gray-300);
+  border-radius: var(--radius-md);
+  background: white;
+  font-family: inherit;
+  font-size: 0.9rem;
+  color: var(--gray-700);
+  transition: border-color var(--transition-fast);
+}
+
+.sort-select:focus, .filter-select:focus {
+  outline: none;
+  border-color: var(--primary-500);
+}
+
+.view-toggle {
+  display: flex;
+  gap: var(--spacing-1);
+  background: var(--gray-100);
+  padding: 4px;
+  border-radius: var(--radius-md);
+}
+
+.view-button {
+  padding: 6px 12px;
+  border: none;
+  background: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 1.1rem;
+  color: var(--gray-500);
+  transition: all var(--transition-base);
+}
+
+.view-button.active { 
+  background: white; 
+  color: var(--primary-600); 
+  box-shadow: var(--shadow-sm);
+}
+.view-button:hover:not(.active) { 
+  background: var(--gray-200); 
+}
+
+/* Сетка и элементы галереи */
+.gallery-grid {
+  display: grid;
+  gap: var(--spacing-5);
+}
+
+.gallery-grid.grid-view {
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+}
+
+.gallery-grid.list-view {
+  grid-template-columns: 1fr;
+}
+
+.gallery-item {
+  background: white;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  border: 1px solid var(--gray-200);
+  transition: transform var(--transition-base), box-shadow var(--transition-base);
+  position: relative;
+}
+
+.gallery-item:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-xl);
+  border-color: var(--primary-300);
+}
+
+.gallery-link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+
+.gallery-image-container {
+  width: 100%;
+  height: 200px;
+  overflow: hidden;
+  position: relative;
+  background: var(--gray-100);
+}
+
+.gallery-image-container img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--transition-slow);
+}
+
+.gallery-item:hover .gallery-image-container img { 
+  transform: scale(1.05); 
+}
+
+.gallery-overlay {
+  position: absolute;
+  top: var(--spacing-3);
+  right: var(--spacing-3);
+  background: rgba(59, 130, 246, 0.9);
+  color: white;
+  font-size: 0.75rem;
+  padding: 4px 8px;
+  border-radius: var(--radius-full);
+  font-weight: 700;
+  backdrop-filter: blur(4px);
+}
+
+.gallery-info {
+  padding: var(--spacing-4);
+}
+
+.photo-filename {
+  font-weight: 600;
+  color: var(--gray-800);
+  margin-bottom: var(--spacing-2);
+  font-size: 0.95rem;
+  word-break: break-all;
+}
+
+.photo-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: var(--spacing-3);
+  font-size: 0.85rem;
+  color: var(--gray-500);
+}
+
+.people-count {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Вид списка */
+.gallery-item.list-item {
+  display: flex;
+  height: 150px;
+}
+
+.gallery-item.list-item .gallery-image-container {
+  width: 200px;
+  height: 150px;
+  flex-shrink: 0;
+}
+
+.gallery-item.list-item .gallery-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* Пагинация */
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--spacing-2);
+  margin-top: var(--spacing-6);
+  padding: var(--spacing-4);
+  background: white;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--gray-200);
+}
+
+.page-button, .pagination-button {
+  padding: var(--spacing-2) var(--spacing-4);
+  background: var(--gray-50);
+  border: 1px solid var(--gray-300);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: var(--gray-700);
+  transition: all var(--transition-base);
+}
+
+.page-button:hover:not(:disabled), .pagination-button:hover:not(:disabled) {
+  background: var(--primary-500);
+  color: white;
+  border-color: var(--primary-500);
+}
+
+.page-button:disabled, .pagination-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.page-input {
+  width: 50px;
+  padding: var(--spacing-2);
+  text-align: center;
+  border: 1px solid var(--gray-300);
+  border-radius: var(--radius-md);
+  font-size: 0.9rem;
+}
+
+/* Экспорт */
+.export-section {
+  margin-top: var(--spacing-8);
+  padding: var(--spacing-6);
+  background: var(--gray-50);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--gray-200);
+  text-align: center;
+}
+
+.export-section h3 {
+  color: var(--gray-800);
+  margin-bottom: var(--spacing-2);
+}
+
+.export-section p {
+  color: var(--gray-500);
+  margin-bottom: var(--spacing-4);
+}
+
+.export-buttons {
+  display: flex;
+  gap: var(--spacing-3);
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* Состояния загрузки и пустых данных */
+.no-photos {
+  text-align: center;
+  padding: var(--spacing-10);
+  color: var(--gray-500);
+  font-style: italic;
+  background: var(--gray-50);
+  border-radius: var(--radius-lg);
+  border: 2px dashed var(--gray-200);
+}
+
+.loading-gallery {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-10);
+  color: var(--gray-500);
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--gray-200);
+  border-top: 3px solid var(--primary-500);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: var(--spacing-4);
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Быстрый просмотр (Modal) */
+.quick-view-modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.9);
+  z-index: 2000;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-5);
+}
+
+.quick-view-content {
+  position: relative;
+  max-width: 90%;
+  max-height: 90%;
+}
+
+.quick-view-image {
+  max-width: 100%;
+  max-height: 80vh;
+  object-fit: contain;
+  border-radius: var(--radius-lg);
+}
+
+.quick-view-close {
+  position: absolute;
+  top: -40px;
+  right: 0;
+  background: var(--error-500);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  cursor: pointer;
+  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--transition-fast);
+}
+
+.quick-view-close:hover {
+  background: var(--error-600);
+}
+
+.quick-view-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  cursor: pointer;
+  font-size: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--transition-fast);
+}
+
+.quick-view-nav:hover {
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.quick-view-nav.prev { left: 20px; }
+.quick-view-nav.next { right: 20px; }
+
+.quick-view-info {
+  position: absolute;
+  bottom: -50px;
+  left: 0;
+  right: 0;
+  color: white;
+  text-align: center;
+  font-size: 0.9rem;
+  padding: var(--spacing-2);
+}
+
+/* --- Адаптивность --- */
+@media (max-width: 768px) {
+  .gallery-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .sort-controls, .filter-controls {
+    justify-content: center;
+  }
+
+  .gallery-grid.grid-view {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  }
+
+  .gallery-item.list-item {
+    flex-direction: column;
+    height: auto;
+  }
+
+  .gallery-item.list-item .gallery-image-container {
+    width: 100%;
+    height: 200px;
+  }
+
+  .photo-actions {
+    flex-direction: column;
+  }
+
+  .action-button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .quick-view-nav {
+    width: 32px;
+    height: 32px;
+    font-size: 1.2rem;
+  }
+  .quick-view-nav.prev { left: 10px; }
+  .quick-view-nav.next { right: 10px; }
+}
+
+@media (max-width: 480px) {
+  .gallery-grid.grid-view {
+    grid-template-columns: 1fr;
+  }
+  
+  .gallery-image-container {
+    height: 180px;
+  }
+
+  .stat-card {
+    padding: var(--spacing-4);
+  }
+
+  .stat-number {
+    font-size: 1.5rem;
+  }
+  
+  .person-link {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-1);
+  }
+  
+  .person-dates {
+    align-self: flex-end;
+  }
+}

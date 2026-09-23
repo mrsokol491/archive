@@ -1,0 +1,303 @@
+/* ============================================
+DOCUMENT.CSS - ПРОСМОТР ДОКУМЕНТА
+Стили для отображения метаданных документа и связанных персон
+============================================ */
+
+/* --- Основной контейнер --- */
+.document-view {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+/* --- Карточка информации о документе --- */
+.document-info-card {
+  background: white;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--gray-200);
+  padding: var(--spacing-6);
+  margin-bottom: var(--spacing-8);
+}
+
+.document-info-card h2 {
+  color: var(--gray-900);
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: var(--spacing-5);
+  padding-bottom: var(--spacing-3);
+  border-bottom: 2px solid var(--gray-100);
+}
+
+/* --- Сетка метаданных --- */
+.metadata-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--spacing-4);
+  margin-bottom: var(--spacing-5);
+}
+
+.metadata-item {
+  background: var(--gray-50);
+  padding: var(--spacing-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--gray-200);
+}
+
+.metadata-label {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--gray-500);
+  font-weight: 500;
+  margin-bottom: var(--spacing-1);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.metadata-value {
+  display: block;
+  font-size: 1rem;
+  color: var(--gray-800);
+  font-weight: 600;
+  word-break: break-word;
+}
+
+/* --- Бейджи типов документов --- */
+.document-type-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  padding: var(--spacing-1) var(--spacing-3);
+  border-radius: var(--radius-full);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.type-svidetelstvo {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+
+.type-pasport {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.type-diplom {
+  background-color: #d1fae5;
+  color: #065f46;
+}
+
+.type-drugoe {
+  background-color: var(--gray-100);
+  color: var(--gray-600);
+}
+
+/* --- Описание документа --- */
+.document-description h3 {
+  font-size: 1.125rem;
+  color: var(--gray-800);
+  margin-bottom: var(--spacing-3);
+  font-weight: 600;
+}
+
+.description-content {
+  background: white;
+  padding: var(--spacing-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--gray-200);
+  color: var(--gray-700);
+  line-height: 1.7;
+  white-space: pre-line;
+}
+
+/* --- Кнопки действий с документом --- */
+.document-action-buttons {
+  display: flex;
+  gap: var(--spacing-3);
+  flex-wrap: wrap;
+}
+
+.download-button, .open-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  padding: var(--spacing-3) var(--spacing-5);
+  border-radius: var(--radius-lg);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  transition: all var(--transition-base);
+}
+
+.download-button {
+  background-color: var(--primary-600);
+  color: white;
+}
+
+.download-button:hover {
+  background-color: var(--primary-700);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.open-button {
+  background-color: var(--gray-100);
+  color: var(--gray-700);
+  border: 1px solid var(--gray-300);
+}
+
+.open-button:hover {
+  background-color: var(--gray-200);
+  border-color: var(--gray-400);
+}
+
+/* --- Секция связанных персон --- */
+.persons-in-document {
+  background: white;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--gray-200);
+  padding: var(--spacing-6);
+}
+
+.persons-in-document h3 {
+  font-size: 1.25rem;
+  color: var(--gray-800);
+  margin-bottom: var(--spacing-5);
+  padding-bottom: var(--spacing-3);
+  border-bottom: 2px solid var(--gray-100);
+  font-weight: 600;
+}
+
+.persons-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--spacing-4);
+}
+
+.person-card {
+  background: var(--gray-50);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-4);
+  cursor: pointer;
+  transition: all var(--transition-base);
+}
+
+.person-card:hover {
+  background: white;
+  border-color: var(--primary-300);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.person-header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  margin-bottom: var(--spacing-3);
+}
+
+.person-avatar {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid white;
+  box-shadow: var(--shadow-sm);
+  flex-shrink: 0;
+}
+
+.no-avatar {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--gray-200);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  color: var(--gray-400);
+  flex-shrink: 0;
+}
+
+.person-info {
+  flex: 1;
+  min-width: 0; /* Для корректного обрезания текста */
+}
+
+.person-name {
+  font-weight: 600;
+  color: var(--gray-800);
+  font-size: 1rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.person-dates {
+  font-size: 0.875rem;
+  color: var(--gray-500);
+  margin-top: 2px;
+}
+
+.person-bio {
+  font-size: 0.875rem;
+  color: var(--gray-600);
+  line-height: 1.5;
+  padding-top: var(--spacing-3);
+  border-top: 1px solid var(--gray-200);
+}
+
+.no-persons {
+  text-align: center;
+  color: var(--gray-500);
+  font-style: italic;
+  padding: var(--spacing-8);
+  background: var(--gray-50);
+  border-radius: var(--radius-lg);
+  border: 2px dashed var(--gray-200);
+}
+
+/* --- Адаптивность --- */
+@media (max-width: 768px) {
+  .document-info-card, .persons-in-document {
+    padding: var(--spacing-4);
+  }
+
+  .metadata-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .document-action-buttons {
+    flex-direction: column;
+  }
+
+  .download-button, .open-button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .persons-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .document-info-card h2 {
+    font-size: 1.25rem;
+  }
+  
+  .person-header {
+    flex-direction: column;
+    text-align: center;
+  }
+  
+  .person-info {
+    width: 100%;
+  }
+  
+  .person-name {
+    white-space: normal;
+  }
+}
