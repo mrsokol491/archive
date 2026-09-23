@@ -1,0 +1,32 @@
+cd ~/gitflicProject/archive
+cat > .gitignore <<'EOF'
+# === Секреты ===
+.env
+.env.local
+!.env.example
+
+# === Медиа: содержимое игнорируем, структуру храним через .gitkeep ===
+/Doc/photos/*
+!/Doc/photos/.gitkeep
+/Doc/documents/*
+!/Doc/documents/.gitkeep
+/Doc/GEDCOM/*
+!/Doc/GEDCOM/.gitkeep
+
+# === Runtime-данные: содержимое игнорируем, структуру храним ===
+/data/backups/*
+!/data/backups/.gitkeep
+/data/logs/*
+!/data/logs/.gitkeep
+*.log
+*.tmp
+
+# === Служебное ===
+/vendor/
+composer.phar
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+archive-*.txt
+EOF
