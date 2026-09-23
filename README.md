@@ -115,3 +115,4 @@ git push -u origin master
 - [ ] [Глоссарий](https://docs.gitflic.ru/common/gloss)
 - [ ] [Права доступа ролей](https://docs.gitflic.ru/common/manage_roles)
 - [ ] [Вебхуки](https://docs.gitflic.ru/common/webhook)
+Тест push: 2026-09-24_00:05, канал HTTPS + credential helper.
