@@ -80,13 +80,3 @@ archive/
 
 Владелец: Александр (@sokol491) — https://gitflic.ru/user/sokol491  
 Репозиторий: https://gitflic.ru/project/sokol491/archive
-```
-
-### Команды для применения (для владельца):
-```bash
-cd ~/gitflicProject/archive
-# Вставьте содержимое выше в README.md (через редактор или heredoc)
-git add README.md
-git commit -m "docs: замена шаблонного README на проектный (архитектура, установка, статус)"
-git push origin master
-git log --oneline -1 && git ls-remote origin master   # сверка хэшей
