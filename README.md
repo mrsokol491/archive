@@ -1,174 +1,92 @@
-# GitFlic Dev Workspace (gitflicProject)
+# archive
 
-**Владелец:** Александр (@sokol491)  
-**Назначение:** Оболочка-хаб для работы с репозиториями GitFlic: индекс проектов, прокси-роутер в docroot проектов, скрипты синхронизации/публикации и аудита, credential helper.
+Семейный онлайн-архив: карточки персон, галереи фотографий и документов с метаданными, визуализация родословного древа по GEDCOM, админ-панель для ведения данных. Проект рассчитан на работу в домашней сети (LAN).
 
-**Правила разработки:** `STANDARD.md` (приоритетный документ).  
-**Эксплуатация:** `gitflic-workspace-guide.md` (порты, systemd, git-доступ, changelog).
+## Возможности
 
----
+- **Поиск по персонам**: живой поиск от 2 символов по ФИО, месту рождения и биографии.
+- **Карточка персоны**: биография, главное фото, связанные фото и документы, бейдж источника (JSON / GEDCOM / связка), переход в древо.
+- **Галерея** (`Project/gallery.php`): просмотр одного фото (`?photo=`) и галерея персоны (`?id=`) — сортировки, фильтры, сетка/список, пагинация, быстрый просмотр, скачивание.
+- **Документы** (`Project/document.php`): метаданные (название, тип, дата, описание), список связанных персон, скачивание и открытие.
+- **Древо** (`Project/tree.php`): парсинг GEDCOM и SVG-визуализация графа (родители, супруги, дети, сиблинги), зум и панорама, клик по узлу — переход к карточке.
+- **Админ-панель** (`Project/admin.php`): управление персонами/фото/документами, фильтры и пагинация, формы добавления и редактирования, связывание GEDCOM↔JSON, импорт/экспорт CSV, бэкап/восстановление JSON, сохранение данных на сервер.
 
-## 📂 Структура
+## Структура проекта
 
 ```text
-~/gitflicProject/                    <- корень workspace (порт 8000), он же git-репозиторий
-├── router.php                       <- роутер хаба, проксирует запросы в проекты
-├── index.php                        <- главная страница хаба со списком проектов
-├── .env                             <- секреты (600): NETWORK_PASSWORD, GITFLIC_TOKEN, GITFLIC_USER
-├── .gitignore                       <- хаба: /projects/, /data/*, .env, *.log, *.sqlite, *.bak-*
-├── README.md                        <- этот файл
-├── bin/
-│   ├── git-credential-gitflic.sh    <- credential helper, читает токен из .env (700)
-│   ├── gitflic-sync.sh              <- синхронизация и публикация проектов projects/<slug>
-│   ├── gitflic-sync-hub.sh          <- синхронизация и публикация самого хаба
-│   └── audit-project.sh             <- скрипт аудита проекта перед паспортом
-├── gitflic-workspace-guide.md       <- руководство по эксплуатации workspace
-├── STANDARD.md                      <- стандарт разработки (приоритетнее этого файла)
-├── projects/                        <- контейнер репозиториев (изолирован от оболочки, в git не входит)
-│   ├── archive/                     <- клон sokol491/archive (PHP, legacy docroot Project/)
-│   ├── searchengine/                <- клон sokol491/searchengine (Java/Maven)
-│   ├── pdf/                         <- клон sokol491/pdf (Node.js/pdf.js, legacy docroot web/)
-│   └── visual-novel-engine/         <- клон sokol491/visual-novel-engine (PHP+JS, docroot public/)
-├── assets/                          <- общие ассеты хаба (css, img)
-└── data/                            <- логи хаба: workspace.log, workspace-error.log (в git не входят)
+archive/
+├── index.php                 # Точка входа: проксирует в Project/index.php
+├── Project/                  # Исполняемые файлы программы (legacy docroot, временно)
+│   ├── index.php, person.php, gallery.php, document.php, tree.php, admin.php
+│   ├── includes/             # Ядро PHP: config, functions, header, footer, auth, save_data
+│   ├── css/                  # Стили страниц (kebab-case)
+│   └── js/                   # Клиентские скрипты (vanilla JS, kebab-case)
+├── Data/                     # persons.json — персональные данные (игнорируется git)
+├── Doc/                      # Пользовательские файлы (игнорируется git)
+│   ├── photos/               # Фотографии
+│   ├── documents/            # Документы
+│   └── GEDCOM/               # family.ged (родословное древо)
+└── data/                     # Служебное: логи, бэкапы (в git только .gitkeep)
 ```
 
-**Принцип:** Оболочка (`router.php`, `index.php`, `bin/`, `data/`, `assets/`) содержит только свои каталоги. Репозитории других проектов изолированы в `projects/`. URL-схема (`/archive/`, `/searchengine/`) сохраняется.
+## Установка и запуск
 
----
+**Требования**: PHP 8.1+ (на хосте 8.3.6), расширения `ext-json`, `ext-mbstring`.
 
-## 🌐 Порты и URL
+1. Клонируйте репозиторий:
+   ```bash
+   git clone https://gitflic.ru/project/sokol491/archive.git
+   cd archive
+   ```
 
-- **8000** — хаб (systemd: `gitflic-workspace.service`; ручной запуск: `php -S 0.0.0.0:8000 -t ~/gitflicProject ~/gitflicProject/router.php`)
-- **8080** — занят сторонним проектом, НЕ трогать.
-- `http://127.0.0.1:8000/` — хаб (без пароля).
-- `http://127.0.0.1:8000/<slug>/` — проект (через прокси роутера).
-- Из LAN хаб закрыт HTTP Basic Auth (`NETWORK_PASSWORD` из `.env`).
+2. Разместите приватные данные вне git (физические копии хранятся у владельца):
+   - `Data/persons.json`
+   - `Doc/photos/*`, `Doc/documents/*`, `Doc/GEDCOM/family.ged`
 
----
+3. Настройте секреты админ-панели (целевая схема по STANDARD.md):  
+   Создайте файл `.env` в корне проекта (он **не** попадает в репозиторий):
+   ```env
+   ADMIN_LOGIN=admin
+   ADMIN_PASSWORD_HASH=$2y$10$ваш_сгенерированный_хэш
+   ```
+   *Хэш пароля можно сгенерировать безопасной командой (ввод через stdin):*
+   ```bash
+   php -r 'echo password_hash(trim(fgets(STDIN)), PASSWORD_DEFAULT), PHP_EOL;'
+   ```
 
-## ⚙️ Команды управления
+4. Запуск для разработки (docroot — корень клона, пути `/Project` и `/Doc` абсолютные):
+   ```bash
+   php -S 127.0.0.1:8000
+   ```
+   - Главная: `http://127.0.0.1:8000/`
+   - Админка: `http://127.0.0.1:8000/Project/admin.php`
+   - В хабе workspace: `http://192.168.31.119:8000/archive/`
 
-Все скрипты в `bin/` требуют права `700`. Токен подставляется из `.env` через credential helper; в выводе команд маскируется (`[скрыто]`).
+## Данные и приватность
 
-### 1. Публикация хаба (`bin/gitflic-sync-hub.sh`)
-Полный цикл для репозитория самого хаба: fetch → сверка → коммит локальных изменений (защита запрещённых путей: `.env`, `data/`, `projects/`) → merge upstream с приоритетом локального → push → сверка хэшей.
+- Персональные данные (`Data/persons.json`) и медиа (`Doc/`) исключены из репозитория через `.gitignore`: в git только код и `.gitkeep`-маркеры.
+- Запись данных на сервер — только через авторизованный `Project/includes/save_data.php`.
+- HTTP в LAN: риск зафиксирован STANDARD.md; использование TLS рекомендуется при первой возможности.
 
+## Статус проекта
+
+Активная миграция к STANDARD.md v1.3 и guide v1.8.
+
+- **Готово**: код и структура запушены в GitFlic; `.gitignore` для `Data/`, медиа `Doc/`, `.env`, логов и SQLite; `.gitkeep`-маркеры; серверный рендеринг страниц с передачей данных без лишних `fetch` на клиенте.
+- **В работе**: миграция секретов в `.env` + `password_verify`; замена шаблонного README на проектный (данный коммит).
+- **Запланировано**: `public/` как единственный docroot; `composer.json` + PSR-4 (`App\` → `src/`); SQLite вместо `persons.json` (WAL, миграции, бэкапы `VACUUM INTO`); серверный парсер GEDCOM; API по контракту `{"ok":true,"data":…}` / `{"ok":false,"error":…,"error_code":…}`; логи `data/logs/`; тесты; отказ от `innerHTML` и `window.*`-глобалов в JS; удаление дубля `Project/js/gallery.js`; унификация пути GEDCOM.
+
+## Контакты
+
+Владелец: Александр (@sokol491) — https://gitflic.ru/user/sokol491  
+Репозиторий: https://gitflic.ru/project/sokol491/archive
+```
+
+### Команды для применения (для владельца):
 ```bash
-# 1.1 Публикация изменений хаба с сообщением
-~/gitflicProject/bin/gitflic-sync-hub.sh -m "docs: обновление README с примерами команд"
-
-# 1.2 Публикация без сообщения (авто-сообщение с датой)
-~/gitflicProject/bin/gitflic-sync-hub.sh
-
-# 1.3 Состояние хаба (git? ветка/upstream? грязь? репозиторий на GitFlic?)
-~/gitflicProject/bin/gitflic-sync-hub.sh status
-
-# 1.4 Подготовка к первой публикации (init, origin, .gitignore, data/.gitkeep)
-~/gitflicProject/bin/gitflic-sync-hub.sh fix
-
-# 1.5 Сверка хэшей после публикации (значения должны совпасть)
-git -C ~/gitflicProject ls-remote origin refs/heads/master && git -C ~/gitflicProject rev-parse master
-```
-> **Факт 2026-09-29:** фактический slug репозитория хаба на GitFlic — `gitflicproject` (нижний регистр); git-транспорт регистрозависим, Web-UI открывает оба написания.
-
-### 2. Синхронизация проектов контейнера (`bin/gitflic-sync.sh`)
-Полный цикл для репозиториев в `projects/<slug>`: тот же принцип, что и у хаба. Цель публикации = upstream локальной ветки; без upstream — одноимённая ветка с `-u`.
-
-```bash
-# 2.1 Публикация проекта с сообщением
-~/gitflicProject/bin/gitflic-sync.sh visual-novel-engine -m "refactor: доводка переносов"
-
-# 2.2 Публикация проекта без сообщения
-~/gitflicProject/bin/gitflic-sync.sh archive
-
-# 2.3 Таблица всех проектов: локальный git? репозиторий? ветка? грязь?
-~/gitflicProject/bin/gitflic-sync.sh status
-
-# 2.4 Статус одного проекта
-~/gitflicProject/bin/gitflic-sync.sh status visual-novel-engine
-
-# 2.5 Подготовка проекта (init/origin/контроль, без публикации)
-~/gitflicProject/bin/gitflic-sync.sh fix visual-novel-engine
-
-# 2.6 Матрица эндпоинтов API GitFlic (сверка probe)
-~/gitflicProject/bin/gitflic-sync.sh probe
-```
-
-### 3. Credential helper (`bin/git-credential-gitflic.sh`)
-Вызывается только git, вручную не нужен. Проверка БЕЗ вывода токена:
-```bash
-printf 'protocol=https\nhost=gitflic.ru\n' \
-  | ~/gitflicProject/bin/git-credential-gitflic.sh get \
-  | sed -E 's/^(password=).*/\1[скрыто]/'
-```
-
-### 4. Аудит проекта (`bin/audit-project.sh`)
-Заполняет PROJECT PASSPORT (`STANDARD.md` §12); секреты не присылать:
-```bash
-~/gitflicProject/bin/audit-project.sh visual-novel-engine
-```
-
-### 5. Сервис хаба (systemd)
-```bash
-# Статус и перезапуск после правок router.php / index.php / bin/
-systemctl --user status gitflic-workspace.service --no-pager
-systemctl --user restart gitflic-workspace.service
-
-# Автозапуск при загрузке системы (до входа в сеанс)
-systemctl --user enable gitflic-workspace.service
-sudo loginctl enable-linger $USER
-
-# Ручной запуск, если systemd недоступен
-php -S 0.0.0.0:8000 -t ~/gitflicProject ~/gitflicProject/router.php
-```
-
-### 6. Диагностика
-```bash
-# Порт слушает? HTTP-код главной (ожид. 200)?
-ss -tlnp | grep :8000
-curl -sI http://127.0.0.1:8000/ | head -n 1
-
-# Логи хаба
-tail -n 20 ~/gitflicProject/data/workspace.log
-tail -n 20 ~/gitflicProject/data/workspace-error.log
-
-# Связка публикации хаба и доступность репозитория (регистр slug важен!)
-git -C ~/gitflicProject ls-remote origin refs/heads/master
-git -C ~/gitflicProject rev-parse master
-git ls-remote https://gitflic.ru/project/sokol491/gitflicproject.git | head -3
-```
-
----
-
-## 🛡️ Безопасность
-
-- **Секреты** только в `.env` (права `600`); маскированный просмотр:  
-  `sed -E 's/=(.+)$/=[скрыто]/' ~/gitflicProject/.env`
-- **Токен GitFlic:** ограниченные права, срок 1-2 дня, после работ отзывается.
-- **Доступ:** Из LAN хаб закрыт HTTP Basic Auth; с `127.0.0.1` — без пароля.
-- **Роутер:** forbidden-список (`.env`, `bin/`, `data/`, `projects/`, `*.md`), защита path traversal (`realpath` + проверка префикса docroot).
-- **Особенность GitFlic:** git-транспорт отвечает HTTP 500 на несуществующий репозиторий. Создание репозиториев через API не подтверждено — создавать через Web-UI.
-
----
-
-## 📥 Добавление проекта
-
-```bash
-# 1. Клонирование в контейнер
-git clone https://gitflic.ru/project/sokol491/<slug>.git ~/gitflicProject/projects/<slug>
-
-# 2. Подготовка (init, если надо; origin, контроль)
-~/gitflicProject/bin/gitflic-sync.sh fix <slug>
-
-# 3. Публикация ветки
-~/gitflicProject/bin/gitflic-sync.sh <slug> -m "sync: первая публикация <slug>"
-
-# 4. Проверка доступности в хабе
-curl -sI http://127.0.0.1:8000/<slug>/ | head -n 1
-```
-
----
-
-## 📝 Логи
-`data/workspace.log`, `data/workspace-error.log` — в репозиторий не попадают (защита через `.gitignore` и скрипты синхронизации).
+cd ~/gitflicProject/archive
+# Вставьте содержимое выше в README.md (через редактор или heredoc)
+git add README.md
+git commit -m "docs: замена шаблонного README на проектный (архитектура, установка, статус)"
+git push origin master
+git log --oneline -1 && git ls-remote origin master   # сверка хэшей
