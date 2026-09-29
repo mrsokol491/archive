@@ -78,5 +78,4 @@ archive/
 
 ## Контакты
 
-Владелец: Александр (@sokol491) — https://gitflic.ru/user/sokol491  
-Репозиторий: https://gitflic.ru/project/sokol491/archive
+Владелец: Александр (@sokol491) — https://gitflic.ru/user/sokol491
