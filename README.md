@@ -1,118 +1,174 @@
-# archive
+# GitFlic Dev Workspace (gitflicProject)
 
-***
-##  С чего начать?
-Для того, чтобы облегчить знакомство с сервисом GitFlic и первые шаги в нём, мы подготовили несколько рекомендаций.  
-Уже опытный пользователь? Отредактируйте данный **README** файл по своему усмотрению.  
-Не знаете что добавить в него? Перейдите в раздел `"Что должен содержать README файл"`, в котором описаны ключевые компоненты хорошего README файла. 
+**Владелец:** Александр (@sokol491)  
+**Назначение:** Оболочка-хаб для работы с репозиториями GitFlic: индекс проектов, прокси-роутер в docroot проектов, скрипты синхронизации/публикации и аудита, credential helper.
 
-## Добавьте свои файлы
-Если вы решили начать разработку проекта с создания репозитория в нашем сервисе, тогда клонируйте себе данный репозиторий следующим образом:
+**Правила разработки:** `STANDARD.md` (приоритетный документ).  
+**Эксплуатация:** `gitflic-workspace-guide.md` (порты, systemd, git-доступ, changelog).
 
+---
 
+## 📂 Структура
+
+```text
+~/gitflicProject/                    <- корень workspace (порт 8000), он же git-репозиторий
+├── router.php                       <- роутер хаба, проксирует запросы в проекты
+├── index.php                        <- главная страница хаба со списком проектов
+├── .env                             <- секреты (600): NETWORK_PASSWORD, GITFLIC_TOKEN, GITFLIC_USER
+├── .gitignore                       <- хаба: /projects/, /data/*, .env, *.log, *.sqlite, *.bak-*
+├── README.md                        <- этот файл
+├── bin/
+│   ├── git-credential-gitflic.sh    <- credential helper, читает токен из .env (700)
+│   ├── gitflic-sync.sh              <- синхронизация и публикация проектов projects/<slug>
+│   ├── gitflic-sync-hub.sh          <- синхронизация и публикация самого хаба
+│   └── audit-project.sh             <- скрипт аудита проекта перед паспортом
+├── gitflic-workspace-guide.md       <- руководство по эксплуатации workspace
+├── STANDARD.md                      <- стандарт разработки (приоритетнее этого файла)
+├── projects/                        <- контейнер репозиториев (изолирован от оболочки, в git не входит)
+│   ├── archive/                     <- клон sokol491/archive (PHP, legacy docroot Project/)
+│   ├── searchengine/                <- клон sokol491/searchengine (Java/Maven)
+│   ├── pdf/                         <- клон sokol491/pdf (Node.js/pdf.js, legacy docroot web/)
+│   └── visual-novel-engine/         <- клон sokol491/visual-novel-engine (PHP+JS, docroot public/)
+├── assets/                          <- общие ассеты хаба (css, img)
+└── data/                            <- логи хаба: workspace.log, workspace-error.log (в git не входят)
 ```
-git clone https://gitflic.ru/project/sokol491/archive.git
-cd archive
-**добавьте первые файлы вашего проекта**
-git add .
-git commit -m "Первый коммит"
-git push -u origin master
+
+**Принцип:** Оболочка (`router.php`, `index.php`, `bin/`, `data/`, `assets/`) содержит только свои каталоги. Репозитории других проектов изолированы в `projects/`. URL-схема (`/archive/`, `/searchengine/`) сохраняется.
+
+---
+
+## 🌐 Порты и URL
+
+- **8000** — хаб (systemd: `gitflic-workspace.service`; ручной запуск: `php -S 0.0.0.0:8000 -t ~/gitflicProject ~/gitflicProject/router.php`)
+- **8080** — занят сторонним проектом, НЕ трогать.
+- `http://127.0.0.1:8000/` — хаб (без пароля).
+- `http://127.0.0.1:8000/<slug>/` — проект (через прокси роутера).
+- Из LAN хаб закрыт HTTP Basic Auth (`NETWORK_PASSWORD` из `.env`).
+
+---
+
+## ⚙️ Команды управления
+
+Все скрипты в `bin/` требуют права `700`. Токен подставляется из `.env` через credential helper; в выводе команд маскируется (`[скрыто]`).
+
+### 1. Публикация хаба (`bin/gitflic-sync-hub.sh`)
+Полный цикл для репозитория самого хаба: fetch → сверка → коммит локальных изменений (защита запрещённых путей: `.env`, `data/`, `projects/`) → merge upstream с приоритетом локального → push → сверка хэшей.
+
+```bash
+# 1.1 Публикация изменений хаба с сообщением
+~/gitflicProject/bin/gitflic-sync-hub.sh -m "docs: обновление README с примерами команд"
+
+# 1.2 Публикация без сообщения (авто-сообщение с датой)
+~/gitflicProject/bin/gitflic-sync-hub.sh
+
+# 1.3 Состояние хаба (git? ветка/upstream? грязь? репозиторий на GitFlic?)
+~/gitflicProject/bin/gitflic-sync-hub.sh status
+
+# 1.4 Подготовка к первой публикации (init, origin, .gitignore, data/.gitkeep)
+~/gitflicProject/bin/gitflic-sync-hub.sh fix
+
+# 1.5 Сверка хэшей после публикации (значения должны совпасть)
+git -C ~/gitflicProject ls-remote origin refs/heads/master && git -C ~/gitflicProject rev-parse master
+```
+> **Факт 2026-09-29:** фактический slug репозитория хаба на GitFlic — `gitflicproject` (нижний регистр); git-транспорт регистрозависим, Web-UI открывает оба написания.
+
+### 2. Синхронизация проектов контейнера (`bin/gitflic-sync.sh`)
+Полный цикл для репозиториев в `projects/<slug>`: тот же принцип, что и у хаба. Цель публикации = upstream локальной ветки; без upstream — одноимённая ветка с `-u`.
+
+```bash
+# 2.1 Публикация проекта с сообщением
+~/gitflicProject/bin/gitflic-sync.sh visual-novel-engine -m "refactor: доводка переносов"
+
+# 2.2 Публикация проекта без сообщения
+~/gitflicProject/bin/gitflic-sync.sh archive
+
+# 2.3 Таблица всех проектов: локальный git? репозиторий? ветка? грязь?
+~/gitflicProject/bin/gitflic-sync.sh status
+
+# 2.4 Статус одного проекта
+~/gitflicProject/bin/gitflic-sync.sh status visual-novel-engine
+
+# 2.5 Подготовка проекта (init/origin/контроль, без публикации)
+~/gitflicProject/bin/gitflic-sync.sh fix visual-novel-engine
+
+# 2.6 Матрица эндпоинтов API GitFlic (сверка probe)
+~/gitflicProject/bin/gitflic-sync.sh probe
 ```
 
-Уже что-то делали в проекте? В таком случае инициализируйте гит-репозиторий в корне проекта и добавьте текущий репозиторий как удалённый репозиторий:
-
+### 3. Credential helper (`bin/git-credential-gitflic.sh`)
+Вызывается только git, вручную не нужен. Проверка БЕЗ вывода токена:
+```bash
+printf 'protocol=https\nhost=gitflic.ru\n' \
+  | ~/gitflicProject/bin/git-credential-gitflic.sh get \
+  | sed -E 's/^(password=).*/\1[скрыто]/'
 ```
-cd existing_folder
-git init
-git remote add origin https://gitflic.ru/project/sokol491/archive.git
-git clone
-**добавьте новые файлы**
-git add .
-git commit -m "Новый коммит"
-git push -u origin master
+
+### 4. Аудит проекта (`bin/audit-project.sh`)
+Заполняет PROJECT PASSPORT (`STANDARD.md` §12); секреты не присылать:
+```bash
+~/gitflicProject/bin/audit-project.sh visual-novel-engine
 ```
-***
 
+### 5. Сервис хаба (systemd)
+```bash
+# Статус и перезапуск после правок router.php / index.php / bin/
+systemctl --user status gitflic-workspace.service --no-pager
+systemctl --user restart gitflic-workspace.service
 
-# Что должен содержать README файл
+# Автозапуск при загрузке системы (до входа в сеанс)
+systemctl --user enable gitflic-workspace.service
+sudo loginctl enable-linger $USER
 
+# Ручной запуск, если systemd недоступен
+php -S 0.0.0.0:8000 -t ~/gitflicProject ~/gitflicProject/router.php
+```
 
-Прежде всего, стоит понимать, что `README.md` — это краткая документация. Это первое, что видит человек, который открывает репозиторий. Поэтому здесь важно дать достаточно информации о проекте и рассказать, что он из себя представляет.
-Ключевая информация, которую должен содержать README файл:
+### 6. Диагностика
+```bash
+# Порт слушает? HTTP-код главной (ожид. 200)?
+ss -tlnp | grep :8000
+curl -sI http://127.0.0.1:8000/ | head -n 1
 
-## Название и описание
-Название проекта должно быть простым и понятным (чаще всего это одно слово).
-Описание должно описывать основные функции проекта, включая его особенности и назначение. 
-Если у вашего проекта есть альтернативные проекты, то в описании можно перечислить ключевые отличия, которые выделяют ваш проект на фоне всех остальных.
+# Логи хаба
+tail -n 20 ~/gitflicProject/data/workspace.log
+tail -n 20 ~/gitflicProject/data/workspace-error.log
 
-## Установка и настройка
-Также в `README` файле рекомендуется перечислить необходимые инструкции для установки, 
-будь то использование пакетных менеджеров (например, `Homebrew` на MacOS или `apt` на Linux), 
-зависимости, которые могут понадобиться в ходе использования, а также шаги по их настройке.
+# Связка публикации хаба и доступность репозитория (регистр slug важен!)
+git -C ~/gitflicProject ls-remote origin refs/heads/master
+git -C ~/gitflicProject rev-parse master
+git ls-remote https://gitflic.ru/project/sokol491/gitflicproject.git | head -3
+```
 
-## Совместная разработка
-Можно добавить информацию о том, как принять участие в разработке вашего проекта, как стать непосредственным участником, правила оформления pull-requests и т.д.
+---
 
-## Контакты
-Ссылки на внешние ресурсы, такие как документация, блог, страница проекта в социальных сетях, сообщество проекта и т.д.
+## 🛡️ Безопасность
 
-## Статус проекта
-В данном разделе рекомендуется указывать, на какой стадии находится проект, активно разрабатывается или находится в стадии застоя.
-Если же проект готов и во всю используется, можно указывать актуальную версию, а также последние изменения, которые были сделаны с момента предыдущего релиза.
+- **Секреты** только в `.env` (права `600`); маскированный просмотр:  
+  `sed -E 's/=(.+)$/=[скрыто]/' ~/gitflicProject/.env`
+- **Токен GitFlic:** ограниченные права, срок 1-2 дня, после работ отзывается.
+- **Доступ:** Из LAN хаб закрыт HTTP Basic Auth; с `127.0.0.1` — без пароля.
+- **Роутер:** forbidden-список (`.env`, `bin/`, `data/`, `projects/`, `*.md`), защита path traversal (`realpath` + проверка префикса docroot).
+- **Особенность GitFlic:** git-транспорт отвечает HTTP 500 на несуществующий репозиторий. Создание репозиториев через API не подтверждено — создавать через Web-UI.
 
-***
+---
 
-# Полезные ссылки
+## 📥 Добавление проекта
 
-***
+```bash
+# 1. Клонирование в контейнер
+git clone https://gitflic.ru/project/sokol491/<slug>.git ~/gitflicProject/projects/<slug>
 
-## Работа с проектом
+# 2. Подготовка (init, если надо; origin, контроль)
+~/gitflicProject/bin/gitflic-sync.sh fix <slug>
 
-- [ ] [Как создать проект](https://docs.gitflic.ru/project/project_create)
-- [ ] [Как импортировать проект](https://docs.gitflic.ru/project/import_base)
-- [ ] [Запросы на слияние](https://docs.gitflic.ru/project/merge_request)
-- [ ] [Зеркалирование проекта](https://docs.gitflic.ru/project/mirror)
-- [ ] [Импортировать проект с GitLab](https://docs.gitflic.ru/project/import)
+# 3. Публикация ветки
+~/gitflicProject/bin/gitflic-sync.sh <slug> -m "sync: первая публикация <slug>"
 
-## Команды
-- [ ] [Создание команды](https://docs.gitflic.ru/team/create)
-- [ ] [Обзор команды](https://docs.gitflic.ru/team/view)
-- [ ] [Настройка команды](https://docs.gitflic.ru/team/settings)
+# 4. Проверка доступности в хабе
+curl -sI http://127.0.0.1:8000/<slug>/ | head -n 1
+```
 
-## Реестр пакетов
-- [ ] [Реестр пакетов](https://docs.gitflic.ru/registry/package)
-- [ ] [PyPi](https://docs.gitflic.ru/registry/pypi_registry)
-- [ ] [Generic](https://docs.gitflic.ru/registry/generic_registry)
-- [ ] [Maven](https://docs.gitflic.ru/registry/maven_registry)
-- [ ] [Docker](https://docs.gitflic.ru/registry/docker)
+---
 
-## Компании
-- [ ] [Создание компании](https://docs.gitflic.ru/company/create)
-- [ ] [Обзор компании](https://docs.gitflic.ru/company/view)
-- [ ] [Тарифы и оплата](https://docs.gitflic.ru/company/price)
-- [ ] [Запуск агента компании](https://docs.gitflic.ru/company/saas_runner_setup)
-
-## CI/CD
-- [ ] [Что такое GitFlic CI/CD](https://docs.gitflic.ru/cicd/introduction)
-- [ ] [Задача (Job)](https://docs.gitflic.ru/cicd/job)
-- [ ] [Конвейер (pipeline)](https://docs.gitflic.ru/cicd/pipeline)
-- [ ] [Агенты](https://docs.gitflic.ru/cicd/agent)
-- [ ] [Справочник для .yaml файла](https://docs.gitflic.ru/cicd/gitflic-ci-yaml)
-
-## API
-- [ ] [Введение в GitFlic API](https://docs.gitflic.ru/api/intro)
-- [ ] [Методы для администратора](https://docs.gitflic.ru/api/admin)
-- [ ] [Получение access токена](https://docs.gitflic.ru/api/access-token)
-
-
-## Панель администратора
-- [ ] [Панель администратора](https://docs.gitflic.ru/admin_panel/intro)
-- [ ] [Панель управления](https://docs.gitflic.ru/admin_panel/dashboard)
-- [ ] [Настройка LDAP](https://docs.gitflic.ru/admin_panel/ldap)
-- [ ] [Ключевые настройки](https://docs.gitflic.ru/admin_panel/settings)
-
-## Общая информация
-- [ ] [Глоссарий](https://docs.gitflic.ru/common/gloss)
-- [ ] [Права доступа ролей](https://docs.gitflic.ru/common/manage_roles)
-- [ ] [Вебхуки](https://docs.gitflic.ru/common/webhook)
-Тест push: 2026-09-24_00:05, канал HTTPS + credential helper.
+## 📝 Логи
+`data/workspace.log`, `data/workspace-error.log` — в репозиторий не попадают (защита через `.gitignore` и скрипты синхронизации).
