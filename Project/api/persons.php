@@ -7,7 +7,7 @@ declare(strict_types=1);
  * Контракт: {"ok": true, "data": {"persons": [...], "total": N}}
  */
 
-require_once __DIR__ . '/../../src/autoload.php';
+require_once __DIR__ . '/../../../src/autoload.php';
 
 use App\Repository\PersonRepository;
 
