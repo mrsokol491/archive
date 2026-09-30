@@ -1,15 +1,16 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/../src/bootstrap.php';
 $pageTitle = 'Карточка человека';
 $pageCss = 'person.css';
 $pageJs = 'person.js'; // Оставляем только для интерактива (например, открытие фото)
-require_once __DIR__ . '/includes/header.php';
-require_once __DIR__ . '/includes/functions.php';
+require_once __DIR__ . '/../src/Support/header.php';
+require_once __DIR__ . '/../src/Support/functions.php';
 
 $rawId = trim($_GET['id'] ?? '');
 if (!$rawId) {
     echo '<main class="container"><div class="error-state">ID персоны не указан.<br><a href="index.php" class="btn-back">← Вернуться к поиску</a></div></main>';
-    require_once __DIR__ . '/includes/footer.php';
+    require_once __DIR__ . '/../src/Support/footer.php';
     exit;
 }
 
@@ -18,7 +19,7 @@ $person = getPersonById($rawId);
 
 if (!$person) {
     echo '<main class="container"><div class="error-state"><h3>Персона не найдена</h3><p>ID: ' . htmlspecialchars($rawId) . '</p><a href="index.php" class="btn-back">← Вернуться к поиску</a></div></main>';
-    require_once __DIR__ . '/includes/footer.php';
+    require_once __DIR__ . '/../src/Support/footer.php';
     exit;
 }
 
@@ -138,4 +139,4 @@ foreach ($data['documentsMetadata'] as $filename => $meta) {
     </div>
 </main>
 
-<?php require_once __DIR__ . '/includes/footer.php'; ?>
+<?php require_once __DIR__ . '/../src/Support/footer.php'; ?>

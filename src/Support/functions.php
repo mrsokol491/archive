@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 // Подключаем конфигурацию, чтобы функции видели пути к Data/ и Doc/
-require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/../config.php';
 
 // Безопасное получение персоны по ID
 function getPersonById($id) {

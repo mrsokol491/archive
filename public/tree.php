@@ -1,9 +1,10 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/../src/bootstrap.php';
 $pageTitle = 'Родословное древо';
 $pageCss = 'tree.css';
 $pageJs = 'FamilyTreeApp.js'; // Оставляем оригинальный JS, но модифицируем его инициализацию
-require_once __DIR__ . '/includes/header.php';
+require_once __DIR__ . '/../src/Support/header.php';
 
 $gedcomPath = GEDCOM_FILE;
 $gedcomContent = '';
@@ -54,4 +55,4 @@ $startId = trim($_GET['start'] ?? '');
 </script>
 <?php endif; ?>
 
-<?php require_once __DIR__ . '/includes/footer.php'; ?>
+<?php require_once __DIR__ . '/../src/Support/footer.php'; ?>

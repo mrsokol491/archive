@@ -1,16 +1,17 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/../src/bootstrap.php';
 $pageTitle = 'Просмотр документа';
 $pageCss = 'document.css';
 $pageJs = 'document.js';
-require_once __DIR__ . '/includes/header.php';
-require_once __DIR__ . '/includes/functions.php';
+require_once __DIR__ . '/../src/Support/header.php';
+require_once __DIR__ . '/../src/Support/functions.php';
 
 $docFile = trim($_GET['doc'] ?? '');
 
 if (!$docFile) {
     echo '<main class="container"><div class="error-state">Документ не указан.<br><a href="index.php" class="btn-back">← Вернуться к поиску</a></div></main>';
-    require_once __DIR__ . '/includes/footer.php';
+    require_once __DIR__ . '/../src/Support/footer.php';
     exit;
 }
 
@@ -19,7 +20,7 @@ $docMeta = $data['documentsMetadata'][$docFile] ?? null;
 
 if (!$docMeta) {
     echo '<main class="container"><div class="error-state">Документ не найден в базе.<br><a href="index.php" class="btn-back">← Вернуться к поиску</a></div></main>';
-    require_once __DIR__ . '/includes/footer.php';
+    require_once __DIR__ . '/../src/Support/footer.php';
     exit;
 }
 
@@ -125,4 +126,4 @@ function getDocumentTypeIcon($type) {
 }
 ?>
 
-<?php require_once __DIR__ . '/includes/footer.php'; ?>
+<?php require_once __DIR__ . '/../src/Support/footer.php'; ?>

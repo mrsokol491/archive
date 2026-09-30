@@ -1,10 +1,11 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/../src/bootstrap.php';
 $pageTitle = 'Онлайн-архив';
 $pageCss = 'style.css';
 $pageJs = 'search.js';
-require_once __DIR__ . '/includes/header.php';
-require_once __DIR__ . '/includes/functions.php';
+require_once __DIR__ . '/../src/Support/header.php';
+require_once __DIR__ . '/../src/Support/functions.php';
 
 $data = getArchiveData();
 $persons = $data['persons'];
@@ -92,4 +93,4 @@ $randomPersons = array_slice($randomPersons, 0, 6);
     const archiveData = <?php echo json_encode($data, JSON_UNESCAPED_UNICODE); ?>;
 </script>
 
-<?php require_once __DIR__ . '/includes/footer.php'; ?>
+<?php require_once __DIR__ . '/../src/Support/footer.php'; ?>

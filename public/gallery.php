@@ -1,7 +1,8 @@
 <?php
 declare(strict_types=1);
-require_once __DIR__ . '/includes/config.php';
-require_once __DIR__ . '/includes/functions.php';
+require_once __DIR__ . '/../src/bootstrap.php';
+require_once __DIR__ . '/../src/config.php';
+require_once __DIR__ . '/../src/Support/functions.php';
 
 $mode = '';
 $pageTitle = 'Галерея';
@@ -22,7 +23,7 @@ if (isset($_GET['photo']) && trim($_GET['photo']) !== '') {
     exit;
 }
 
-require_once __DIR__ . '/includes/header.php';
+require_once __DIR__ . '/../src/Support/header.php';
 $data = getArchiveData();
 
 // ==========================================
@@ -127,7 +128,7 @@ elseif ($mode === 'person_gallery') {
 
     if (!$person) {
         echo '<main class="container"><div class="error-state">Персона не найдена.<br><a href="index.php" class="btn-back">← Вернуться к поиску</a></div></main>';
-        require_once __DIR__ . '/includes/footer.php';
+        require_once __DIR__ . '/../src/Support/footer.php';
         exit;
     }
 
@@ -222,5 +223,5 @@ elseif ($mode === 'person_gallery') {
     <?php
 }
 
-require_once __DIR__ . '/includes/footer.php';
+require_once __DIR__ . '/../src/Support/footer.php';
 ?>

@@ -1,13 +1,14 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/../src/bootstrap.php';
 // САМАЯ ПЕРВАЯ СТРОКА: Проверка авторизации. Если не вошел, покажет форму входа и сделает exit.
-require_once __DIR__ . '/includes/auth.php';
+require_once __DIR__ . '/../src/auth.php';
 
 $pageTitle = 'Админ-панель';
 $pageCss = 'admin.css';
 $pageJs = 'admin-main.js'; // Убедитесь, что этот файл подключает все остальные admin-*.js
-require_once __DIR__ . '/includes/header.php';
-require_once __DIR__ . '/includes/functions.php';
+require_once __DIR__ . '/../src/Support/header.php';
+require_once __DIR__ . '/../src/Support/functions.php';
 
 $data = getArchiveData();
 $personsCount = count($data['persons']);
@@ -190,4 +191,4 @@ $docsCount = count($data['documentsMetadata']);
 window.INITIAL_ADMIN_DATA = <?php echo json_encode($data, JSON_UNESCAPED_UNICODE); ?>;
 </script>
 
-<?php require_once __DIR__ . '/includes/footer.php'; ?>
+<?php require_once __DIR__ . '/../src/Support/footer.php'; ?>
