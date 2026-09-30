@@ -64,6 +64,7 @@ define('WEB_CSS_PATH', WEB_ASSETS_PATH . '/css');
 define('WEB_JS_PATH', WEB_ASSETS_PATH . '/js');
 define('WEB_MEDIA_PATH', BASE_PATH . '/media');
 define('WEB_API_PATH', BASE_PATH . '/api');
+define('WEB_PROJECT_PATH', BASE_PATH);
 define('WEB_PHOTOS_PATH', BASE_PATH . '/media/photos');
 define('WEB_DOCS_PATH', BASE_PATH . '/media/documents');
 
