@@ -7,10 +7,9 @@ declare(strict_types=1);
  * Контракт: {"ok": true, "data": {"results": [...]}}
  */
 
-require_once __DIR__ . '/../../../src/autoload.php';
+require_once __DIR__ . '/../../src/autoload.php';
 
 use App\Database;
-use PDO;
 
 header('Content-Type: application/json; charset=utf-8');
 
