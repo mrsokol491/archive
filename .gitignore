@@ -44,3 +44,6 @@ EOF
 *.sqlite-journal
 *.sqlite-wal
 *.sqlite-shm
+
+# GEDCOM файлы (приватные данные)
+*.ged
