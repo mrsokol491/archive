@@ -51,7 +51,7 @@ if (getenv('ADMIN_LOGIN') === false) {
 
 // Пути к данным (физические, не URL)
 define('BASE_DIR', dirname(__DIR__));
-define('DATA_DIR', env('DATA_DIR', BASE_DIR . '/Data'));
+define('DATA_DIR', env('DATA_DIR', BASE_DIR . '/data'));
 define('DOC_DIR', env('DOC_DIR', BASE_DIR . '/Doc'));
 define('PERSONS_JSON', env('PERSONS_JSON', DATA_DIR . '/persons.json'));
 define('GEDCOM_FILE', env('GEDCOM_FILE', DOC_DIR . '/GEDCOM/family.ged'));

@@ -47,3 +47,13 @@ EOF
 
 # GEDCOM файлы (приватные данные)
 *.ged
+
+# Legacy-пути (на случай случайного создания)
+/Data/
+Project/
+
+# Приватные данные (STANDARD.md §3)
+data/*.json
+data/*.sqlite*
+data/logs/
+data/backups/
