@@ -38,3 +38,9 @@ EOF
 .env.local
 .env.*
 !.env.example
+
+# Служебные файлы SQLite (STANDARD.md раздел 3)
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
