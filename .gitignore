@@ -32,3 +32,9 @@ archive-*.txt
 EOF
 # Персональные данные — в репозиторий не попадают
 /Data/
+
+# Секреты (STANDARD.md)
+.env
+.env.local
+.env.*
+!.env.example
