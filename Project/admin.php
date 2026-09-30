@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 // САМАЯ ПЕРВАЯ СТРОКА: Проверка авторизации. Если не вошел, покажет форму входа и сделает exit.
 require_once __DIR__ . '/includes/auth.php';
 

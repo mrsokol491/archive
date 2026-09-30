@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 $pageTitle = 'Онлайн-архив';
 $pageCss = 'style.css';
 $pageJs = 'search.js';

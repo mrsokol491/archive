@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 $pageTitle = 'Просмотр документа';
 $pageCss = 'document.css';
 $pageJs = 'document.js';
@@ -17,7 +18,7 @@ $data = getArchiveData();
 $docMeta = $data['documentsMetadata'][$docFile] ?? null;
 
 if (!$docMeta) {
-    echo '<main class="container"><div class="error-state">Документ не най元 в базе.<br><a href="index.php" class="btn-back">← Вернуться к поиску</a></div></main>';
+    echo '<main class="container"><div class="error-state">Документ не найден в базе.<br><a href="index.php" class="btn-back">← Вернуться к поиску</a></div></main>';
     require_once __DIR__ . '/includes/footer.php';
     exit;
 }

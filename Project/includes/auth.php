@@ -1,26 +1,18 @@
 <?php
-
 declare(strict_types=1);
-
-/**
- * Проверка доступа к админ-панели.
- * P0: пароль сверяется через password_verify() с хэшем из .env.
- */
 
 require_once __DIR__ . '/config.php';
 
 if (!isset($_SESSION['admin_logged_in']) || $_SESSION['admin_logged_in'] !== true) {
-
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['username'], $_POST['password'])) {
         $username = (string) $_POST['username'];
         $password = (string) $_POST['password'];
 
-        // hash_equals защищает от timing-атак при сравнении логина
         $loginOk = hash_equals(ADMIN_USER, $username);
         $passOk  = ADMIN_PASS_HASH !== '' && password_verify($password, ADMIN_PASS_HASH);
 
         if ($loginOk && $passOk) {
-            session_regenerate_id(true); // Защита от session fixation
+            session_regenerate_id(true);
             $_SESSION['admin_logged_in'] = true;
             logSecurity('admin login ok: ' . $username);
             header('Location: admin.php');

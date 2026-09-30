@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 // Подключаем конфигурацию, чтобы функции видели пути к Data/ и Doc/
 require_once __DIR__ . '/config.php';
 

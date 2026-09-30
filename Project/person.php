@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 $pageTitle = 'Карточка человека';
 $pageCss = 'person.css';
 $pageJs = 'person.js'; // Оставляем только для интерактива (например, открытие фото)

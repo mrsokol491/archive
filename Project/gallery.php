@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 require_once __DIR__ . '/includes/config.php';
 require_once __DIR__ . '/includes/functions.php';
 
@@ -147,7 +148,7 @@ elseif ($mode === 'person_gallery') {
         <div class="person-header">
             <h1><?php echo htmlspecialchars($fullName); ?></h1>
             <p class="dates"><?php echo formatDate($person['birthDate'] ?? ''); ?> – <?php echo formatDate($person['deathDate'] ?? 'н.в.'); ?></p>
-            <p>Всего фотографий в архive: <strong><?php echo count($personPhotos); ?></strong></p>
+            <p>Всего фотографий в архиве: <strong><?php echo count($personPhotos); ?></strong></p>
         </div>
 
         <div id="galleryContainer" style="display: block;">
