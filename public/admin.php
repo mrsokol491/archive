@@ -139,9 +139,152 @@ $docsCount = count($data['documentsMetadata']);
 
     <!-- Раздел: Формы и Импорт/Экспорт (оставляем структуру из вашего admin.html, она будет работать с существующими JS) -->
     <section id="tab-forms" class="admin-section tab-content">
-        <h2>Добавление/Редактирование записей</h2>
-        <!-- Здесь вставьте содержимое блока "Добавление/Редактирование записей" из вашего admin.html -->
-        <p style="color: #666; font-style: italic;">Формы добавления персон, фото и документов загружаются через JS (admin-forms.js).</p>
+        <div id="formsSection">
+            <!-- Форма 1: Персона -->
+            <div class="form-section" style="margin-bottom: 30px; padding: 20px; border: 1px solid #ddd; border-radius: 8px;">
+                <h2 id="personFormTitle">Добавить новую персону</h2>
+                <form id="addPersonForm" onsubmit="event.preventDefault(); savePerson();">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                        <div>
+                            <label for="lastName">Фамилия *</label>
+                            <input type="text" id="lastName" required style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+                        </div>
+                        <div>
+                            <label for="firstName">Имя *</label>
+                            <input type="text" id="firstName" required style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                        <div>
+                            <label for="middleName">Отчество *</label>
+                            <input type="text" id="middleName" required style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+                        </div>
+                        <div>
+                            <label for="gender">Пол *</label>
+                            <select id="gender" required style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+                                <option value="">Выберите пол</option>
+                                <option value="Мужской">Мужской</option>
+                                <option value="Женский">Женский</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 15px; margin-bottom: 15px;">
+                        <div>
+                            <label for="birthDate">Дата рождения *</label>
+                            <input type="text" id="birthDate" required placeholder="дд.мм.гггг" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+                            <small id="birthDateExample" style="color: #666; font-style: italic;">Пример: 01.01.1990</small>
+                        </div>
+                        <div>
+                            <label for="birthDateFormat">Формат даты</label>
+                            <select id="birthDateFormat" onchange="updateDatePlaceholder('birth')" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+                                <option value="exact">Точная дата</option>
+                                <option value="year">Только год</option>
+                                <option value="about">Примерно</option>
+                                <option value="range">Диапазон</option>
+                                <option value="month_year">Месяц и год</option>
+                                <option value="text">Текст</option>
+                                <option value="unknown">Неизвестно</option>
+                                <option value="none">Не указывать</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 15px; margin-bottom: 15px;">
+                        <div>
+                            <label for="deathDate">Дата смерти</label>
+                            <input type="text" id="deathDate" placeholder="дд.мм.гггг" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+                            <small id="deathDateExample" style="color: #666; font-style: italic;">Необязательное поле</small>
+                        </div>
+                        <div>
+                            <label for="deathDateFormat">Формат даты</label>
+                            <select id="deathDateFormat" onchange="updateDatePlaceholder('death')" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+                                <option value="none">Не указывать</option>
+                                <option value="exact">Точная дата</option>
+                                <option value="year">Только год</option>
+                                <option value="about">Примерно</option>
+                                <option value="range">Диапазон</option>
+                                <option value="month_year">Месяц и год</option>
+                                <option value="text">Текст</option>
+                                <option value="unknown">Неизвестно</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <label for="birthPlace">Место рождения</label>
+                        <input type="text" id="birthPlace" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <label for="mainPhoto">Основное фото (имя файла)</label>
+                        <input type="text" id="mainPhoto" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <label for="biography">Биография</label>
+                        <textarea id="biography" rows="4" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;"></textarea>
+                    </div>
+                    <button type="submit" class="filter-button">Добавить персону</button>
+                    <button type="button" class="reset-button" onclick="resetForms()" style="margin-left: 10px;">Сбросить</button>
+                </form>
+            </div>
+
+            <!-- Форма 2: Фотография -->
+            <div class="form-section" style="margin-bottom: 30px; padding: 20px; border: 1px solid #ddd; border-radius: 8px;">
+                <h2 id="photoFormTitle">Добавить новую фотографию</h2>
+                <form id="addPhotoForm" onsubmit="event.preventDefault(); savePhoto();">
+                    <div style="margin-bottom: 15px;">
+                        <label for="photoFilename">Имя файла фото *</label>
+                        <input type="text" id="photoFilename" required style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <label>Привязать к персоне:</label>
+                        <div id="photoPersonsList" style="max-height: 200px; overflow-y: auto; padding: 10px; border: 1px solid #eee; border-radius: 4px; margin-top: 5px;"></div>
+                    </div>
+                    <button type="submit" class="filter-button">Добавить фото</button>
+                    <button type="button" class="reset-button" onclick="resetForms()" style="margin-left: 10px;">Сбросить</button>
+                </form>
+            </div>
+
+            <!-- Форма 3: Документ -->
+            <div class="form-section" style="margin-bottom: 30px; padding: 20px; border: 1px solid #ddd; border-radius: 8px;">
+                <h2 id="documentFormTitle">Добавить новый документ</h2>
+                <form id="addDocumentForm" onsubmit="event.preventDefault(); saveDocument();">
+                    <div style="margin-bottom: 15px;">
+                        <label for="documentFilename">Имя файла документа *</label>
+                        <input type="text" id="documentFilename" required style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                        <div>
+                            <label for="documentTitle">Название *</label>
+                            <input type="text" id="documentTitle" required style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+                        </div>
+                        <div>
+                            <label for="documentType">Тип *</label>
+                            <select id="documentType" required style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+                                <option value="">Выберите тип</option>
+                                <option value="свидетельство">Свидетельство</option>
+                                <option value="паспорт">Паспорт</option>
+                                <option value="диплом">Диплом/Аттестат</option>
+                                <option value="другое">Другое</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                        <div>
+                            <label for="documentDate">Дата документа</label>
+                            <input type="text" id="documentDate" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+                        </div>
+                        <div>
+                            <label for="documentDescription">Описание</label>
+                            <textarea id="documentDescription" rows="1" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;"></textarea>
+                        </div>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <label>Привязать к персоне:</label>
+                        <div id="documentPersonsList" style="max-height: 200px; overflow-y: auto; padding: 10px; border: 1px solid #eee; border-radius: 4px; margin-top: 5px;"></div>
+                    </div>
+                    <button type="submit" class="filter-button">Добавить документ</button>
+                    <button type="button" class="reset-button" onclick="resetForms()" style="margin-left: 10px;">Сбросить</button>
+                </form>
+            </div>
+        </div>
     </section>
 
     <section id="tab-import-export" class="admin-section tab-content">
