@@ -24,6 +24,58 @@ let editMode = {
 };
 let currentEditId = null;
 
+// ID/имена файлов редактируемых записей
+let editingPersonId = null;
+let editingPhotoFilename = null;
+let editingDocumentFilename = null;
+
+// Карты для быстрого доступа
+let photosMap = new Map();
+let documentsMap = new Map();
+
+/**
+ * Перестраивает карты photosMap и documentsMap из метаданных
+ */
+function rebuildMaps() {
+    photosMap.clear();
+    documentsMap.clear();
+    
+    Object.entries(photosMetadata).forEach(([filename, personIds]) => {
+        photosMap.set(filename, personIds);
+    });
+    
+    Object.entries(documentsMetadata).forEach(([filename, meta]) => {
+        documentsMap.set(filename, meta);
+    });
+}
+
+/**
+ * Определяет формат даты из строки значения
+ */
+function detectDateFormat(dateString) {
+    if (!dateString || dateString.toLowerCase() === 'неизвестно') return 'unknown';
+    
+    if (/^\d{2}\.\d{2}\.\d{4}$/.test(dateString)) {
+        return 'exact';
+    }
+    if (/^\d{4}\s*г\.?$/.test(dateString)) {
+        return 'year';
+    }
+    if (/^около\s+\d{4}/i.test(dateString)) {
+        return 'about';
+    }
+    if (/^между\s+\d{4}\s+и\s+\d{4}/i.test(dateString)) {
+        return 'range';
+    }
+    if (/^[а-яёa-z]+\s+\d{4}/i.test(dateString)) {
+        return 'month_year';
+    }
+    if (/^\d{4}$/.test(dateString)) {
+        return 'year';
+    }
+    return 'text';
+}
+
 // ==================== УТИЛИТЫ ====================
 
 /**
@@ -204,6 +256,59 @@ function updateNavBadges() {
     if (photosCount) photosCount.textContent = Object.keys(photosMetadata).length;
     if (docsCount) docsCount.textContent = Object.keys(documentsMetadata).length;
 }
+
+/**
+ * Сброс всех форм к начальному состоянию
+ */
+function resetForms() {
+    const personForm = document.getElementById('addPersonForm');
+    const photoForm = document.getElementById('addPhotoForm');
+    const documentForm = document.getElementById('addDocumentForm');
+    
+    if (personForm) {
+        personForm.reset();
+        const birthDateFormat = document.getElementById('birthDateFormat');
+        const deathDateFormat = document.getElementById('deathDateFormat');
+        if (birthDateFormat) birthDateFormat.value = 'exact';
+        if (deathDateFormat) deathDateFormat.value = 'none';
+        updateDatePlaceholder('birth');
+        updateDatePlaceholder('death');
+    }
+    
+    if (photoForm) {
+        photoForm.reset();
+        const photoFilenameInput = document.getElementById('photoFilename');
+        if (photoFilenameInput) photoFilenameInput.readOnly = false;
+        document.querySelectorAll('#photoPersonsList input[type="checkbox"]').forEach(cb => {
+            cb.checked = false;
+        });
+    }
+    
+    if (documentForm) {
+        documentForm.reset();
+        const documentFilenameInput = document.getElementById('documentFilename');
+        if (documentFilenameInput) documentFilenameInput.readOnly = false;
+        document.querySelectorAll('#documentPersonsList input[type="checkbox"]').forEach(cb => {
+            cb.checked = false;
+        });
+    }
+    
+    const personFormTitle = document.getElementById('personFormTitle');
+    if (personFormTitle) personFormTitle.textContent = 'Добавить новую персону';
+    
+    const photoFormTitle = document.getElementById('photoFormTitle');
+    if (photoFormTitle) photoFormTitle.textContent = 'Добавить новую фотографию';
+    
+    const docFormTitle = document.getElementById('documentFormTitle');
+    if (docFormTitle) docFormTitle.textContent = 'Добавить новый документ';
+    
+    resetEditMode();
+    editingPersonId = null;
+    editingPhotoFilename = null;
+    editingDocumentFilename = null;
+}
+
+window.resetForms = resetForms;
 
 // Добавляем стили анимации для сообщений, если их еще нет
 if (!document.getElementById('admin-core-anim')) {

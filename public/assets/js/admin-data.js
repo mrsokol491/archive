@@ -55,11 +55,20 @@ function processData(rawData) {
         normalizePersonsData();
         normalizeMetadataKeys();
 
+        // Перестраиваем карты для быстрого доступа
+        rebuildMaps();
+
         // Обновляем счетчики в навигации
         updateNavBadges();
 
         // Инициализируем отображение текущей вкладки
         renderCurrentTab();
+
+        // Генерируем чекбоксы персон для форм фото и документов
+        if (typeof populatePersonCheckboxes === 'function') {
+            populatePersonCheckboxes('photoPersonsList');
+            populatePersonCheckboxes('documentPersonsList');
+        }
 
         hideLoadingState();
         showMessage('Данные успешно загружены', 'success');
@@ -201,3 +210,38 @@ window.addEventListener('storage', function(event) {
         }
     }
 });
+
+/**
+ * Генерирует чекбоксы всех персон для привязки к фото/документам
+ * @param {string} containerId - ID контейнера для чекбоксов
+ */
+function populatePersonCheckboxes(containerId) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    
+    container.innerHTML = '';
+    
+    if (persons.length === 0) {
+        container.innerHTML = '<p style="color: #666; font-style: italic;">Нет персон для привязки</p>';
+        return;
+    }
+    
+    persons.forEach(person => {
+        const label = document.createElement('label');
+        label.style.display = 'block';
+        label.style.marginBottom = '5px';
+        
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.value = person.id;
+        checkbox.style.marginRight = '8px';
+        
+        const personName = `${person.lastName || ''} ${person.firstName || ''} (${person.id})`.trim() || `Персона ${person.id}`;
+        label.appendChild(checkbox);
+        label.appendChild(document.createTextNode(personName));
+        
+        container.appendChild(label);
+    });
+}
+
+window.populatePersonCheckboxes = populatePersonCheckboxes;

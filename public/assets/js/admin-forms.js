@@ -240,6 +240,7 @@ async function savePhoto() {
         }
         
         saveToLocalStorage();
+        rebuildMaps();
         updateNavCounters();
         updatePhotosList();
         
@@ -321,6 +322,7 @@ async function saveDocument() {
         }
         
         saveToLocalStorage();
+        rebuildMaps();
         updateNavCounters();
         updateDocumentsList();
         
