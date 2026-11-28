@@ -5,6 +5,8 @@
 !/Doc/documents/.gitkeep
 /Doc/GEDCOM/*
 !/Doc/GEDCOM/.gitkeep
+Doc/data/*
+!/Doc/data/.gitkeep
 
 # === Runtime-данные: содержимое игнорируем, структуру храним ===
 /data/*
