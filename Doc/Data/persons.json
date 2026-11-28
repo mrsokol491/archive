@@ -1,0 +1,772 @@
+{
+ "persons": [
+  {
+   "id": 1,
+   "lastName": "Соколюк",
+   "firstName": "Александр",
+   "middleName": "Романович",
+   "birthDate": "05.11.1994",
+   "deathDate": "",
+   "gender": "мужской",
+   "mainPhoto": "1.jpg",
+   "biography": "Архивариус",
+   "gedcomId": "@I443@"
+  },
+  {
+   "id": 2,
+   "lastName": "Соколюк (Авдюкова)",
+   "firstName": "Есения",
+   "middleName": "Андреевна",
+   "birthDate": "29.05.1998",
+   "deathDate": "",
+   "gender": "женский",
+   "mainPhoto": "2.jpg",
+   "biography": "Медсестра",
+   "gedcomId": "@I438@"
+  },
+  {
+   "id": 3,
+   "lastName": "Соколюк",
+   "firstName": "Дарья",
+   "middleName": "Романовна",
+   "birthDate": "24.12.2004",
+   "deathDate": "",
+   "gender": "женский",
+   "mainPhoto": "3.jpg",
+   "biography": "Медсестра",
+   "gedcomId": "@I435@"
+  },
+  {
+   "id": 4,
+   "lastName": "Шахпазян",
+   "firstName": "Мирон",
+   "middleName": "Александрович",
+   "birthDate": "14.06.2023",
+   "deathDate": "",
+   "gender": "мужской",
+   "mainPhoto": "6.jpg",
+   "biography": "",
+   "gedcomId": "@I303@"
+  },
+  {
+   "id": 5,
+   "lastName": "Шахпазян",
+   "firstName": "Александр",
+   "middleName": "Варужанович",
+   "birthDate": "09.08.1996",
+   "deathDate": "",
+   "gender": "мужской",
+   "mainPhoto": "6.jpg",
+   "biography": "",
+   "gedcomId": "@I375@"
+  },
+  {
+   "id": 6,
+   "lastName": "Микитюк (Соколюк)",
+   "firstName": "Лукия",
+   "middleName": "Гарасимовна",
+   "birthDate": "около 1828",
+   "deathDate": "неизвестно",
+   "gender": "женский",
+   "mainPhoto": "",
+   "biography": "Соколюк Лукия Гарасимовна родилась примерно в 1828 году. 27 октября 1846 года она вышла замуж за Микитюк Максима Денисовича. У Максима Денисовича и Лукии Гарасимовны родились трое детей. Мария Максимовна Микитюк родилась 26 июля 1852 года и Иоанн Максимович Микитюк, родившийся 24 февраля 1856 года. Их первый ребёнок, Параскевия Максимовна Микитюк, умерла во младенчестве в возрасте одного года 12 августа 1850 года.",
+   "gedcomId": "@I155@"
+  },
+  {
+   "id": 7,
+   "lastName": "Соколюк",
+   "firstName": "Улас",
+   "middleName": "Гарасимович",
+   "birthDate": "между 1800 и 1820",
+   "deathDate": "неизвестно",
+   "gender": "мужской",
+   "mainPhoto": "",
+   "biography": "Улас Гарасимович родился в деревне Хидры Гродненской губернии Кобринского уезда Верхолесской волости Российской империи между 1800 и 1820 годами, при правлении Императора Всероссийского Александра I Павловича.",
+   "gedcomId": "@I290@"
+  },
+  {
+   "id": 8,
+   "lastName": "Шахпазян (Ермакова)",
+   "firstName": "Анна",
+   "middleName": "Александровна",
+   "birthDate": "27.01.1998",
+   "deathDate": "",
+   "gender": "женский",
+   "mainPhoto": "20.jpg",
+   "biography": "",
+   "gedcomId": "@I417@"
+  },
+  {
+   "id": 9,
+   "lastName": "Cоколюк",
+   "firstName": "Роман",
+   "middleName": "Григорьевич",
+   "birthDate": "25.04.1971",
+   "deathDate": "",
+   "gender": "мужской",
+   "mainPhoto": "19.jpg",
+   "biography": "",
+   "gedcomId": "@I437@"
+  },
+  {
+   "id": 10,
+   "lastName": "Соколюк (Мосунова)",
+   "firstName": "Светлана",
+   "middleName": "Александровна",
+   "birthDate": "10.04.1974",
+   "deathDate": "",
+   "gender": "женский",
+   "mainPhoto": "22.jpg",
+   "biography": "",
+   "gedcomId": "@I436@"
+  },
+  {
+   "id": 11,
+   "lastName": "Соколюк (Левонюк)",
+   "firstName": "Вера",
+   "middleName": "Яковлевна",
+   "birthDate": "17.09.1904",
+   "deathDate": "24.06.1975",
+   "gender": "женский",
+   "mainPhoto": "29.png",
+   "biography": "",
+   "gedcomId": "@I419@"
+  },
+  {
+   "id": 12,
+   "lastName": "Соколюк",
+   "firstName": "Филипп",
+   "middleName": "Давидович",
+   "birthDate": "между 1870 и 1890",
+   "deathDate": "неизвестно",
+   "gender": "мужской",
+   "mainPhoto": "",
+   "biography": "",
+   "gedcomId": "@I304@"
+  },
+  {
+   "id": 13,
+   "lastName": "Соколюк",
+   "firstName": "Давид",
+   "middleName": "Уласович",
+   "birthDate": "26.06.2049",
+   "deathDate": "неизвестно",
+   "gender": "мужской",
+   "mainPhoto": "",
+   "biography": "",
+   "gedcomId": "@I343@"
+  },
+  {
+   "id": 14,
+   "lastName": "Соколюк",
+   "firstName": "Ирина",
+   "middleName": "Ивановна",
+   "birthDate": "1870-1890",
+   "deathDate": "неизвестно",
+   "gender": "женский",
+   "mainPhoto": "",
+   "biography": "",
+   "gedcomId": "@I377@"
+  },
+  {
+   "id": 15,
+   "lastName": "Рожков",
+   "firstName": "Степан",
+   "middleName": "Михайлович",
+   "birthDate": "01.12.1910",
+   "deathDate": "неизвестно",
+   "gender": "мужской",
+   "mainPhoto": "",
+   "biography": "",
+   "gedcomId": "@I422@"
+  },
+  {
+   "id": 16,
+   "lastName": "Рожкова (Табатчикова)",
+   "firstName": "Агрипина",
+   "middleName": "Максимовна",
+   "birthDate": "18.06.1914",
+   "deathDate": "14.10.1985",
+   "gender": "женский",
+   "mainPhoto": "",
+   "biography": "",
+   "gedcomId": "@I283@"
+  },
+  {
+   "id": 17,
+   "lastName": "Гончарова (Тальберг)",
+   "firstName": "Надежда",
+   "middleName": "Валентиновна",
+   "birthDate": "07.12.1953",
+   "deathDate": "25.11.2015",
+   "gender": "женский",
+   "mainPhoto": "",
+   "biography": "",
+   "gedcomId": null
+  },
+  {
+   "id": 18,
+   "lastName": "Мосунов",
+   "firstName": "Александр",
+   "middleName": "Евгеньевич",
+   "birthDate": "04.07.1951",
+   "deathDate": "07.10.2013",
+   "gender": "мужской",
+   "mainPhoto": "",
+   "biography": "",
+   "gedcomId": null
+  },
+  {
+   "id": 19,
+   "lastName": "Мосунов",
+   "firstName": "Михаил",
+   "middleName": "Степанович",
+   "birthDate": "13.05.1899",
+   "deathDate": "?.01.1972",
+   "gender": "мужской",
+   "mainPhoto": "",
+   "biography": "",
+   "gedcomId": null
+  },
+  {
+   "id": 20,
+   "lastName": "Мосунов",
+   "firstName": "Валерий",
+   "middleName": "Евгеньевич",
+   "birthDate": "30.07.1954",
+   "deathDate": "15.01.1979",
+   "gender": "мужской",
+   "mainPhoto": "",
+   "biography": "",
+   "gedcomId": null
+  },
+  {
+   "id": 21,
+   "lastName": "Мосунов",
+   "firstName": "Евгений",
+   "middleName": "Михайлович",
+   "birthDate": "1926",
+   "deathDate": "1989",
+   "gender": "мужской",
+   "mainPhoto": "",
+   "biography": "",
+   "gedcomId": null
+  },
+  {
+   "id": 22,
+   "lastName": "Мосунова (Кутыгина)",
+   "firstName": "Зинаида",
+   "middleName": "Кирилловна",
+   "birthDate": "25.10.1928",
+   "deathDate": "15.01.2013",
+   "gender": "женский",
+   "mainPhoto": "",
+   "biography": "",
+   "gedcomId": null
+  },
+  {
+   "id": 23,
+   "lastName": "Мосунова",
+   "firstName": "Мария",
+   "middleName": "Павловна",
+   "birthDate": "1897",
+   "deathDate": "24.?.1949",
+   "gender": "женский",
+   "mainPhoto": "",
+   "biography": "",
+   "gedcomId": null
+  },
+  {
+   "id": 24,
+   "lastName": "Мосунова",
+   "firstName": "Ирина",
+   "middleName": "Александровна",
+   "birthDate": "11.04.1981",
+   "deathDate": "02.07.2021",
+   "gender": "женский",
+   "mainPhoto": "",
+   "biography": "",
+   "gedcomId": null
+  },
+  {
+   "id": 25,
+   "lastName": "Мосунов",
+   "firstName": "Константин",
+   "middleName": "Андреевич",
+   "birthDate": "08.08.1996",
+   "deathDate": "15.06.2019",
+   "gender": "мужской",
+   "mainPhoto": "",
+   "biography": "",
+   "gedcomId": null
+  },
+  {
+   "id": 26,
+   "lastName": "Мосунова",
+   "firstName": "Валерия",
+   "middleName": "Андреевна",
+   "birthDate": "13.04.2002",
+   "deathDate": "",
+   "gender": "женский",
+   "mainPhoto": "",
+   "biography": "",
+   "gedcomId": null
+  },
+  {
+   "id": 27,
+   "lastName": "Быков",
+   "firstName": "Владимир",
+   "middleName": "Анатольевич",
+   "birthDate": "28.02.1951",
+   "deathDate": "08.06.2020",
+   "gender": "мужской",
+   "mainPhoto": "",
+   "biography": "",
+   "gedcomId": null
+  },
+  {
+   "id": 28,
+   "lastName": "Ермаков",
+   "firstName": "Александр",
+   "middleName": "Витальевич",
+   "birthDate": "05.05.1964",
+   "deathDate": "",
+   "gender": "мужской",
+   "mainPhoto": "",
+   "biography": "",
+   "gedcomId": null
+  },
+  {
+   "id": 29,
+   "lastName": "Тальберг",
+   "firstName": "Екатерина",
+   "middleName": "Алексеевна",
+   "birthDate": "03.12.1908",
+   "deathDate": "28.02.1975",
+   "gender": "женский",
+   "mainPhoto": "",
+   "biography": "",
+   "gedcomId": null
+  },
+  {
+   "id": 30,
+   "lastName": "Тальберг",
+   "firstName": "Александр",
+   "middleName": "Карлович",
+   "birthDate": "1899",
+   "deathDate": "1941",
+   "gender": "мужской",
+   "mainPhoto": "",
+   "biography": "",
+   "gedcomId": null
+  },
+  {
+   "id": 31,
+   "lastName": "Ермакова (Соколюк)",
+   "firstName": "Наталья",
+   "middleName": "Григорьевна",
+   "birthDate": "04.06.1966",
+   "deathDate": "",
+   "gender": "женский",
+   "mainPhoto": "",
+   "biography": "",
+   "gedcomId": null
+  },
+  {
+   "id": 32,
+   "lastName": "Соколюк",
+   "firstName": "Григорий",
+   "middleName": "Михайлович",
+   "birthDate": "01.08.1942",
+   "deathDate": "02.01.2005",
+   "gender": "мужской",
+   "mainPhoto": "",
+   "biography": "",
+   "gedcomId": null
+  },
+  {
+   "id": 33,
+   "lastName": "Соколюк (Рожкова)",
+   "firstName": "Галина",
+   "middleName": "Степановна",
+   "birthDate": "09.07.1944",
+   "deathDate": "",
+   "gender": "женский",
+   "mainPhoto": "",
+   "biography": "",
+   "gedcomId": null
+  },
+  {
+   "id": 34,
+   "lastName": "Соколюк",
+   "firstName": "Михаил",
+   "middleName": "Филиппович",
+   "birthDate": "30.10.1910",
+   "deathDate": "12.12.1974",
+   "gender": "мужской",
+   "mainPhoto": "",
+   "biography": "",
+   "gedcomId": "@I418@"
+  },
+  {
+   "id": 35,
+   "lastName": "Головинова (Тальберг)",
+   "firstName": "Лилия",
+   "middleName": "Александровна",
+   "birthDate": "11.07.1927",
+   "deathDate": "29.09.2004",
+   "gender": "женский",
+   "mainPhoto": "",
+   "biography": "",
+   "gedcomId": null
+  },
+  {
+   "id": 36,
+   "lastName": "Авдюкова",
+   "firstName": "Анна",
+   "middleName": "Андреевна",
+   "birthDate": "20.06.205",
+   "deathDate": "",
+   "gender": "женский",
+   "mainPhoto": "",
+   "biography": "",
+   "gedcomId": null
+  },
+  {
+   "id": 37,
+   "lastName": "Авдюкова (Бызова)",
+   "firstName": "Анна",
+   "middleName": "Георгиевна",
+   "birthDate": "25.03.2037",
+   "deathDate": "11.04.2019",
+   "gender": "женский",
+   "mainPhoto": "31.jpg",
+   "biography": "",
+   "gedcomId": null
+  },
+  {
+   "id": 38,
+   "lastName": "Авдюков",
+   "firstName": "Андрей",
+   "middleName": "Сергеевич",
+   "birthDate": "03.11.1971",
+   "deathDate": "",
+   "gender": "мужской",
+   "mainPhoto": "",
+   "biography": "",
+   "gedcomId": null
+  },
+  {
+   "id": 39,
+   "lastName": "Авдюков",
+   "firstName": "Сергей",
+   "middleName": "Матвеевич",
+   "birthDate": "27.11.2041",
+   "deathDate": "01.09.206",
+   "gender": "мужской",
+   "mainPhoto": "",
+   "biography": "",
+   "gedcomId": null
+  },
+  {
+   "id": 40,
+   "lastName": "Алексеева (Полещук)",
+   "firstName": "Оксана",
+   "middleName": "Юрьевна",
+   "birthDate": "08.02.1973",
+   "deathDate": "",
+   "gender": "женский",
+   "mainPhoto": "",
+   "biography": "",
+   "gedcomId": null
+  },
+  {
+   "id": 41,
+   "lastName": "Алексеева",
+   "firstName": "Ольга",
+   "middleName": "Александровна",
+   "birthDate": "25.12.1993",
+   "deathDate": "",
+   "gender": "женский",
+   "mainPhoto": "",
+   "biography": "",
+   "gedcomId": null
+  },
+  {
+   "id": 42,
+   "lastName": "Соколюк",
+   "firstName": "Евфросиния (Прузина)",
+   "middleName": "Онуфриевна",
+   "birthDate": "между 1800 и 1820",
+   "deathDate": "неизвестно",
+   "gender": "женский",
+   "mainPhoto": "",
+   "biography": "",
+   "gedcomId": "@I316@"
+  },
+  {
+   "id": 43,
+   "lastName": "Соколюк",
+   "firstName": "Гарасим",
+   "middleName": "-",
+   "birthDate": "между 1770 и 1790",
+   "deathDate": "неизвестно",
+   "gender": "мужской",
+   "mainPhoto": "",
+   "biography": "",
+   "gedcomId": "@I289@"
+  },
+  {
+   "id": 44,
+   "lastName": "Соколюк",
+   "firstName": "Мария",
+   "middleName": "-",
+   "birthDate": "между 1770 и 1790",
+   "deathDate": "неизвестно",
+   "gender": "женский",
+   "mainPhoto": "",
+   "biography": "",
+   "gedcomId": null
+  },
+  {
+   "id": 45,
+   "lastName": "Шахпазян",
+   "firstName": "Артем",
+   "middleName": "Варужанович",
+   "birthDate": "",
+   "deathDate": "",
+   "gender": "мужской",
+   "mainPhoto": "",
+   "biography": "",
+   "gedcomId": null
+  },
+  {
+   "id": 46,
+   "lastName": "Шахпазян",
+   "firstName": "Давид",
+   "middleName": "Варужанович",
+   "birthDate": "",
+   "deathDate": "",
+   "gender": "мужской",
+   "mainPhoto": "",
+   "biography": "",
+   "gedcomId": null
+  },
+  {
+   "id": 47,
+   "lastName": "Шахпазян (Новоселова)",
+   "firstName": "Марина",
+   "middleName": "-",
+   "birthDate": "",
+   "deathDate": "",
+   "gender": "женский",
+   "mainPhoto": "17.jpg",
+   "biography": "",
+   "gedcomId": null
+  },
+  {
+   "id": 48,
+   "lastName": "Шахпазян",
+   "firstName": "Варужан",
+   "middleName": "-",
+   "birthDate": "",
+   "deathDate": "",
+   "gender": "мужской",
+   "mainPhoto": "18.jpg",
+   "biography": "",
+   "gedcomId": null
+  },
+  {
+   "id": 49,
+   "lastName": "Быкова (Тальберг)",
+   "firstName": "Татьяна",
+   "middleName": "Валентиновна",
+   "birthDate": "",
+   "deathDate": "",
+   "gender": "женский",
+   "mainPhoto": "",
+   "biography": "",
+   "gedcomId": null
+  },
+  {
+   "id": 50,
+   "lastName": "Головинова (Тальберг)",
+   "firstName": "Лилия",
+   "middleName": "Александровна",
+   "birthDate": "11.07.2027",
+   "deathDate": "29.09.204",
+   "gender": "женский",
+   "mainPhoto": "",
+   "biography": "",
+   "gedcomId": null
+  },
+  {
+   "id": 51,
+   "lastName": "Кутыгина",
+   "firstName": "Ирина",
+   "middleName": "Кирилловна",
+   "birthDate": "",
+   "deathDate": "",
+   "gender": "женский",
+   "mainPhoto": "",
+   "biography": "",
+   "gedcomId": null
+  }
+ ],
+ "photosMetadata": {
+  "1.jpg": [
+   1
+  ],
+  "2.jpg": [
+   2
+  ],
+  "3.jpg": [
+   3
+  ],
+  "4.jpg": [
+   3,
+   9
+  ],
+  "5.jpg": [
+   3,
+   4
+  ],
+  "6.jpg": [
+   8,
+   5,
+   4
+  ],
+  "7.png": [
+   8,
+   5,
+   4,
+   9
+  ],
+  "8.png": [
+   4
+  ],
+  "9.png": [
+   2,
+   1,
+   3,
+   8,
+   5
+  ],
+  "10.jpg": [
+   3,
+   8
+  ],
+  "11.jpg": [
+   1,
+   8
+  ],
+  "12.jpg": [
+   3,
+   8
+  ],
+  "13.jpg": [
+   3,
+   8
+  ],
+  "14.jpg": [
+   1,
+   8
+  ],
+  "15.jpg": [
+   33,
+   4
+  ],
+  "16.jpg": [
+   5
+  ],
+  "20.jpg": [
+   8
+  ],
+  "21.jpg": [
+   9
+  ],
+  "19.jpg": [
+   9
+  ],
+  "22.jpg": [
+   10
+  ],
+  "23.jpg": [
+   2,
+   38
+  ],
+  "17.jpg": [],
+  "18.jpg": [],
+  "24.png": [
+   11
+  ],
+  "25.png": [
+   11
+  ],
+  "26.png": [
+   11
+  ],
+  "27.png": [
+   11
+  ],
+  "28.png": [
+   11
+  ],
+  "29.png": [
+   11
+  ],
+  "30.png": [],
+  "31.jpg": [
+   37
+  ]
+ },
+ "documentsMetadata": {
+  "1.pdf": {
+   "title": "Фамильный герб рода Соколюк",
+   "type": "другое",
+   "date": "24.04.2023",
+   "description": "Геральдическое описание герба (блазон): \n «В зеленом поле пониженное опрокинутое золотое стропило, сопровождаемое вверху серебряной отторгнутой соколиной головой, а внизу серебряными - двумя цветущими ветвями вербы накрест, справа от которой – распростертая длань вправо, слева – дерево с обнаженными корнями липа (все три фигуры внизу расположены в форме наподобие опрокинутого стропила).\nЩит увенчан простым стальным шлемом с бармицей.\nВ нашлемнике – зелёный сокол с золотыми лапами и клювом, держащий в правой лапе черную ветвь вербы, цветущую серебром.\nНамет зеленый, подложенный серебром.\nДевиз «Расставляй приоритеты» начертан серебряными литерами по зеленой ленте».\n\nГерб принят 4 апреля 2023 года в г. Нижний Тагил и внесен в общественный гербовник (ОГГ)\n№ записи: 43691\nhttps://og.geraldika.ru/p/43691\n\nГерб принят 9 апреля 2023 года в г. Нижний Тагил и внесен в Гербовник Часть II, Союз Возражений Родословных Традиций (СВРТ)\n№ записи: 0261\nhttps://svrt.ru/geraldica/0261-sokoluki.htm",
+   "people": [
+    31,
+    6,
+    2,
+    11,
+    10,
+    33,
+    1,
+    43,
+    32,
+    13,
+    3,
+    42,
+    14,
+    44,
+    34,
+    9,
+    7,
+    12
+   ]
+  },
+  "2.pdf": {
+   "title": "Свидетельство о браке Соколюк Лукия Гарасимовна",
+   "type": "свидетельство о браке",
+   "date": "1846",
+   "description": "Свидетельство о браке Соколюк Лукия Гарасимовна и Микитюк Максим Денисович. Метрическая книга\nКобринской Соборной церкви, Кобринского уезда, Гродненской губернии, 1846 г.\n\nКрестьянинъ изъ деревни Хидеръ Максимъ \nДениса сынъ Микитюкъ, православного\nвероисповеданiя, первымъ бракомъ.\n\nКрестьянка изъ деревни Хидеръ Лукiя\nГарасима дочь Соколова, православного\nвероисповеданiя, первымъ бракомъ.\n\nСвидетелем на свадьбе со стороны невесты был ее родной брат «Уласъ Гарасима сынъ Соколюкъ».",
+   "people": [
+    6,
+    7
+   ]
+  },
+  "3.pdf": {
+   "title": "Свидетельство о рождении Соколюк Давид Уласович",
+   "type": "свидетельство о рождении",
+   "date": "26.06.1849",
+   "description": "26 рождение\n27 крещение\nДавидъ\nКрестьянинъ д Хидры\nУласъ Герасимовъ (Гарасимовъ) Соколюкъ и законная его жена\nПрузина Онуфриевна оба Православного исповедания",
+   "people": [
+    13,
+    42,
+    7
+   ]
+  }
+ }
+}

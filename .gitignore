@@ -1,10 +1,3 @@
-cd ~/gitflicProject/archive
-cat > .gitignore <<'EOF'
-# === Секреты ===
-.env
-.env.local
-.env.example
-
 # === Медиа: содержимое игнорируем, структуру храним через .gitkeep ===
 /Doc/photos/*
 !/Doc/photos/.gitkeep
@@ -14,10 +7,8 @@ cat > .gitignore <<'EOF'
 !/Doc/GEDCOM/.gitkeep
 
 # === Runtime-данные: содержимое игнорируем, структуру храним ===
-/data/backups/*
-!/data/backups/.gitkeep
-/data/logs/*
-!/data/logs/.gitkeep
+/data/*
+!/data/.gitkeep
 *.log
 *.tmp
 
@@ -29,15 +20,9 @@ composer.phar
 .DS_Store
 Thumbs.db
 archive-*.txt
-EOF
-# Персональные данные — в репозиторий не попадают
-/Data/
 
 # Секреты (STANDARD.md)
 .env
-.env.local
-.env.*
-!.env.example
 
 # Служебные файлы SQLite (STANDARD.md раздел 3)
 *.sqlite
@@ -47,13 +32,3 @@ EOF
 
 # GEDCOM файлы (приватные данные)
 *.ged
-
-# Legacy-пути (на случай случайного создания)
-/Data/
-Project/
-
-# Приватные данные (STANDARD.md §3)
-data/*.json
-data/*.sqlite*
-data/logs/
-data/backups/
