@@ -73,10 +73,5 @@ archive/
 
 Активная миграция к STANDARD.md v1.3 и guide v1.8.
 
-- **Готово**: код и структура запушены в GitFlic; `.gitignore` для `Data/`, медиа `Doc/`, `.env`, логов и SQLite; `.gitkeep`-маркеры; серверный рендеринг страниц с передачей данных без лишних `fetch` на клиенте.
 - **В работе**: миграция секретов в `.env` + `password_verify`; замена шаблонного README на проектный (данный коммит).
 - **Запланировано**: `public/` как единственный docroot; `composer.json` + PSR-4 (`App\` → `src/`); SQLite вместо `persons.json` (WAL, миграции, бэкапы `VACUUM INTO`); серверный парсер GEDCOM; API по контракту `{"ok":true,"data":…}` / `{"ok":false,"error":…,"error_code":…}`; логи `data/logs/`; тесты; отказ от `innerHTML` и `window.*`-глобалов в JS; удаление дубля `Project/js/gallery.js`; унификация пути GEDCOM.
-
-## Контакты
-
-Владелец: Александр (@sokol491) — https://gitflic.ru/user/sokol491
