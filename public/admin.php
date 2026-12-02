@@ -15,9 +15,9 @@ $pageJsList = [
     'admin-linking.js',
     'admin-import-export.js',
     'admin-main.js',
+    'admin-save.js', // ES-модуль: saveDataToServer() → POST /api/save_data.php (CSRF из meta)
 ];
 $pageCss = 'admin.css';
-$pageJs = 'admin-main.js'; // Убедитесь, что этот файл подключает все остальные admin-*.js
 require_once __DIR__ . '/../src/Support/header.php';
 require_once __DIR__ . '/../src/Support/functions.php';
 

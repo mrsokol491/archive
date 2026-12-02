@@ -217,7 +217,8 @@ function initializeGallery() {
 function setupEventListeners() {
     const backLink = document.getElementById('backToPersonLink');
     if (backLink) {
-        backLink.href = `person.php?id=${currentPersonId}`; // Обновлено на .php
+        const base = (document.querySelector('meta[name="app-base"]')?.content || '').replace(/\/$/, '');
+        backLink.href = `${base}/person.php?id=${encodeURIComponent(currentPersonId)}`; // prefix-safe
     }
 
     document.addEventListener('keydown', handleKeyPress);

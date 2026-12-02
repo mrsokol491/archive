@@ -197,6 +197,27 @@ function renderCurrentTab() {
 }
 
 /**
+ * Сохраняет текущее состояние в localStorage (ключ 'archiveData') —
+ * синхронизация между вкладками см. window.addEventListener('storage') в admin-data.js.
+ * Ранее функция называлась saveToLocalStorage(), но её определение отсутствовало
+ * в репозитории, хотя вызывалось из 8 мест — восстановлена при реконструкции.
+ */
+function saveToLocalStorage() {
+    try {
+        const payload = {
+            persons: persons,
+            photosMetadata: photosMetadata,
+            documentsMetadata: documentsMetadata,
+        };
+        localStorage.setItem('archiveData', JSON.stringify(payload));
+    } catch (e) {
+        console.error('Не удалось сохранить в localStorage:', e);
+    }
+}
+
+window.saveToLocalStorage = saveToLocalStorage;
+
+/**
  * Принудительное обновление данных из localStorage (если пользователь сделал изменения в другой вкладке)
  */
 window.addEventListener('storage', function(event) {
