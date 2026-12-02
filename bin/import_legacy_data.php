@@ -14,7 +14,7 @@ $logPath = Config::get('LOG_PATH', __DIR__ . '/../data/logs/app.log');
 $logger = new Logger($logPath);
 $logger->info('Начало импорта legacy-данных из persons.json');
 
-$personsJsonPath = Config::get('PERSONS_JSON', __DIR__ . '/../Data/persons.json');
+$personsJsonPath = $argv[1] ?? Config::get('PERSONS_JSON', __DIR__ . '/../data/persons.json');
 
 if (!file_exists($personsJsonPath)) {
     echo "❌ Файл $personsJsonPath не найден\n";

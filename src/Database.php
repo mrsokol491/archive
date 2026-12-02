@@ -16,6 +16,9 @@ class Database
         if (self::$instance === null) {
             $dbPath = Config::get('DB_PATH', __DIR__ . '/../data/archive.sqlite');
             $dsn = 'sqlite:' . $dbPath;
+            if (!is_file($dbPath) && PHP_SAPI !== 'cli') {
+                throw new PDOException('Database file missing: ' . $dbPath . ' (run migrations)');
+            }
             
             try {
                 $pdo = new PDO($dsn, null, null, [

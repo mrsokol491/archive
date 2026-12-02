@@ -15,54 +15,86 @@ class PersonRepository
         $this->pdo = Database::getInstance();
     }
 
-    public function findAll(int $offset = 0, int $limit = 100): array
+    private function normalizeGender(mixed $value): string
     {
-        $stmt = $this->pdo->prepare('SELECT id, legacy_id, last_name, first_name, middle_name, birth_date, birth_place, death_date, gender, main_photo, biography, gedcom_id FROM persons ORDER BY last_name, first_name LIMIT :limit OFFSET :offset');
+        $v = mb_strtolower(trim((string) $value));
+        return match (true) {
+            in_array($v, ['male', 'м', 'мужской', 'man', 'boy', 'муж'], true) => 'male',
+            in_array($v, ['female', 'ж', 'женский', 'woman', 'girl', 'жен'], true) => 'female',
+            default => 'unknown',
+        };
+    }
+
+    private function selectWithCounts(): string
+    {
+        return 'SELECT p.id, p.legacy_id, p.last_name, p.first_name, p.middle_name, p.birth_date, p.birth_place, p.death_date, p.gender, p.main_photo, p.gedcom_id,
+                (SELECT COUNT(*) FROM person_photo pp WHERE pp.person_id = p.id) AS photo_count,
+                (SELECT COUNT(*) FROM person_document pd WHERE pd.person_id = p.id) AS document_count
+                FROM persons p';
+    }
+
+    public function findPage(int $offset, int $limit, bool $random = false): array
+    {
+        $order = $random ? 'RANDOM()' : 'p.last_name, p.first_name';
+        $stmt = $this->pdo->prepare($this->selectWithCounts() . " ORDER BY {$order} LIMIT :limit OFFSET :offset");
         $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
         $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    public function search(string $q): array
+    {
+        $term = '%' . str_replace(['%', '_'], ['\\%', '\\_'], $q) . '%';
+        $stmt = $this->pdo->prepare($this->selectWithCounts() . " WHERE p.last_name LIKE :t ESCAPE '\\' OR p.first_name LIKE :t ESCAPE '\\' OR p.middle_name LIKE :t ESCAPE '\\' OR p.birth_place LIKE :t ESCAPE '\\' OR p.biography LIKE :t ESCAPE '\\' ORDER BY p.last_name, p.first_name LIMIT 50");
+        $stmt->execute([':t' => $term]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function findAll(int $offset = 0, int $limit = 100): array
+    {
+        return $this->findPage($offset, $limit);
+    }
+
     public function findByLegacyId(string $legacyId): ?array
     {
         $stmt = $this->pdo->prepare('SELECT * FROM persons WHERE legacy_id = :legacy_id');
         $stmt->execute([':legacy_id' => $legacyId]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
-        return $row ?: null;
+        return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
     }
 
     public function findById(int $id): ?array
     {
         $stmt = $this->pdo->prepare('SELECT * FROM persons WHERE id = :id');
         $stmt->execute([':id' => $id]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
-        return $row ?: null;
+        return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
     }
 
     public function upsert(array $person): int
     {
-        $legacyId = (string) ($person['id'] ?? '');
-        $existing = $this->findByLegacyId($legacyId);
-
+        $legacyId = trim((string) ($person['id'] ?? ''));
+        $lastName = trim((string) ($person['lastName'] ?? '')) ?: 'Неизвестно';
+        $firstName = trim((string) ($person['firstName'] ?? '')) ?: 'Неизвестно';
+        $params = [
+            ':last_name' => $lastName,
+            ':first_name' => $firstName,
+            ':middle_name' => $person['middleName'] ?? null,
+            ':birth_date' => $person['birthDate'] ?? null,
+            ':birth_place' => $person['birthPlace'] ?? null,
+            ':death_date' => $person['deathDate'] ?? null,
+            ':gender' => $this->normalizeGender($person['gender'] ?? null),
+            ':main_photo' => $person['mainPhoto'] ?? null,
+            ':biography' => $person['biography'] ?? null,
+            ':gedcom_id' => $person['gedcomId'] ?? null,
+        ];
+        $existing = $legacyId !== '' ? $this->findByLegacyId($legacyId) : null;
         if ($existing) {
-            $stmt = $this->pdo->prepare('UPDATE persons SET last_name = :last_name, first_name = :first_name, middle_name = :middle_name, birth_date = :birth_date, birth_place = :birth_place, death_date = :death_date, gender = :gender, main_photo = :main_photo, biography = :biography, gedcom_id = :gedcom_id, updated_at = CURRENT_TIMESTAMP WHERE legacy_id = :legacy_id');
-            $stmt->execute([
-                ':legacy_id' => $legacyId, ':last_name' => $person['lastName'] ?? '', ':first_name' => $person['firstName'] ?? '',
-                ':middle_name' => $person['middleName'] ?? null, ':birth_date' => $person['birthDate'] ?? null, ':birth_place' => $person['birthPlace'] ?? null,
-                ':death_date' => $person['deathDate'] ?? null, ':gender' => $person['gender'] ?? 'unknown', ':main_photo' => $person['mainPhoto'] ?? null,
-                ':biography' => $person['biography'] ?? null, ':gedcom_id' => $person['gedcomId'] ?? null,
-            ]);
+            $stmt = $this->pdo->prepare('UPDATE persons SET last_name=:last_name, first_name=:first_name, middle_name=:middle_name, birth_date=:birth_date, birth_place=:birth_place, death_date=:death_date, gender=:gender, main_photo=:main_photo, biography=:biography, gedcom_id=:gedcom_id, updated_at=CURRENT_TIMESTAMP WHERE legacy_id=:legacy_id');
+            $stmt->execute($params + [':legacy_id' => $legacyId]);
             return (int) $existing['id'];
         }
-
         $stmt = $this->pdo->prepare('INSERT INTO persons (legacy_id, last_name, first_name, middle_name, birth_date, birth_place, death_date, gender, main_photo, biography, gedcom_id) VALUES (:legacy_id, :last_name, :first_name, :middle_name, :birth_date, :birth_place, :death_date, :gender, :main_photo, :biography, :gedcom_id)');
-        $stmt->execute([
-            ':legacy_id' => $legacyId, ':last_name' => $person['lastName'] ?? '', ':first_name' => $person['firstName'] ?? '',
-            ':middle_name' => $person['middleName'] ?? null, ':birth_date' => $person['birthDate'] ?? null, ':birth_place' => $person['birthPlace'] ?? null,
-            ':death_date' => $person['deathDate'] ?? null, ':gender' => $person['gender'] ?? 'unknown', ':main_photo' => $person['mainPhoto'] ?? null,
-            ':biography' => $person['biography'] ?? null, ':gedcom_id' => $person['gedcomId'] ?? null,
-        ]);
+        $stmt->execute($params + [':legacy_id' => $legacyId]);
         return (int) $this->pdo->lastInsertId();
     }
 

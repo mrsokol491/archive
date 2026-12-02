@@ -23,7 +23,7 @@ if (!isset($_SESSION['admin_logged_in']) || $_SESSION['admin_logged_in'] !== tru
             session_regenerate_id(true);
             $_SESSION['admin_logged_in'] = true;
             logSecurity('admin login ok: ' . $username);
-            header('Location: ' . \App\Support\Url::to('/admin/index.php'));
+            header('Location: ' . \App\Support\Url::to('/admin.php'));
             exit;
         }
 

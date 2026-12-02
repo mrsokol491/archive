@@ -51,12 +51,13 @@ if (getenv('ADMIN_LOGIN') === false) {
 
 // Пути к данным (физические, не URL)
 define('BASE_DIR', dirname(__DIR__));
-define('DATA_DIR', env('DATA_DIR', BASE_DIR . '/data'));
-define('DOC_DIR', env('DOC_DIR', BASE_DIR . '/Doc'));
-define('PERSONS_JSON', env('PERSONS_JSON', DATA_DIR . '/persons.json'));
-define('GEDCOM_FILE', env('GEDCOM_FILE', DOC_DIR . '/GEDCOM/family.ged'));
+function absPath(string $p): string { return str_starts_with($p, '/') ? $p : BASE_DIR . '/' . $p; }
+define('DATA_DIR', absPath(env('DATA_DIR', BASE_DIR . '/data')));
+define('DOC_DIR', absPath(env('DOC_DIR', BASE_DIR . '/Doc')));
+define('PERSONS_JSON', absPath(env('PERSONS_JSON', DATA_DIR . '/persons.json')));
+define('GEDCOM_FILE', absPath(env('GEDCOM_FILE', DOC_DIR . '/GEDCOM/family.ged')));
 define('LOG_DIR', BASE_DIR . '/data/logs');
-define('SECURITY_LOG', env('SECURITY_LOG_PATH', LOG_DIR . '/security.log'));
+define('SECURITY_LOG', absPath(env('SECURITY_LOG_PATH', LOG_DIR . '/security.log')));
 
 // URL-пути через BASE_PATH (интеграция с хабом)
 define('WEB_ASSETS_PATH', BASE_PATH . '/assets');

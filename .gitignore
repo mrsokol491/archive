@@ -34,3 +34,6 @@ archive-*.txt
 
 # GEDCOM файлы (приватные данные)
 *.ged
+
+public/media/photos/
+public/media/documents/
