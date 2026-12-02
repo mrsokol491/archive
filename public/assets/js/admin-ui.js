@@ -117,7 +117,7 @@ function renderPersonsList() {
     renderGrid(container, filtered, 'persons', (p, index) => {
         const photoCount = countPhotosForPerson(p.id);
         const docCount = countDocumentsForPerson(p.id);
-        const mainPhoto = p.mainPhoto ? `<img src="/Doc/photos/${p.mainPhoto}" style="width:50px;height:50px;object-fit:cover;border-radius:50%;margin-right:10px;" onerror="this.style.display='none'">` : '<div style="width:50px;height:50px;background:#eee;border-radius:50%;margin-right:10px;display:flex;align-items:center;justify-content:center;">👤</div>';
+        const mainPhoto = p.mainPhoto ? `<img src="${ArchivePaths.photo(p.mainPhoto)}" class="admin-avatar" onerror="this.style.display='none'">` : '<div class="admin-avatar admin-avatar-placeholder">👤</div>';
         
         return `
             <div class="grid-item" onclick="editPerson('${p.id}')">
@@ -175,7 +175,7 @@ function renderPhotosList() {
         return `
             <div class="grid-item" onclick="editPhoto('${filename}')">
                 <div style="display:flex;align-items:center;margin-bottom:10px;">
-                    <img src="/Doc/photos/${filename}" style="width:60px;height:60px;object-fit:cover;border-radius:8px;margin-right:10px;background:#eee;" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2260%22 height=%2260%22><rect width=%2260%22 height=%2260%22 fill=%22%23eee%22/><text x=%2250%%22 y=%2250%%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%23999%22>📷</text></svg>'">
+                    <img src="${ArchivePaths.photo(filename)}" style="width:60px;height:60px;object-fit:cover;border-radius:8px;margin-right:10px;background:#eee;" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2260%22 height=%2260%22><rect width=%2260%22 height=%2260%22 fill=%22%23eee%22/><text x=%2250%%22 y=%2250%%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%23999%22>📷</text></svg>'">
                     <div class="item-title" style="word-break:break-all;">${getShortFilename(filename, 30)}</div>
                 </div>
                 <div class="item-meta">Связано с: ${peopleNames || 'Никем'}</div>

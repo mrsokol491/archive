@@ -43,21 +43,35 @@ class DocumentRepository
         }
     }
 
-    public function findAll(): array
-    {
-        $stmt = $this->pdo->query('SELECT d.filename, d.title, d.type, d.date, d.description, COUNT(pd.person_id) as person_count FROM documents d LEFT JOIN person_document pd ON d.id = pd.document_id GROUP BY d.id ORDER BY d.filename');
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
-    }
-
-    public function delete(string $filename): bool
-    {
-        $stmt = $this->pdo->prepare('DELETE FROM documents WHERE filename = :filename');
-        $stmt->execute([':filename' => $filename]);
-        return $stmt->rowCount() > 0;
-    }
-
     public function count(): int
     {
         return (int) $this->pdo->query('SELECT COUNT(*) FROM documents')->fetchColumn();
+    }
+
+    public function findByPersonId(int $personId): array
+    {
+        $stmt = $this->pdo->prepare('
+            SELECT d.*
+            FROM documents d
+            JOIN person_document pd ON d.id = pd.document_id
+            WHERE pd.person_id = :person_id
+            ORDER BY d.filename
+        ');
+        $stmt->execute([':person_id' => $personId]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function findByFilename(string $filename): ?array
+    {
+        $stmt = $this->pdo->prepare('SELECT * FROM documents WHERE filename = :filename');
+        $stmt->execute([':filename' => $filename]);
+        return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+
+    public function findRelatedPersons(string $filename): array
+    {
+        $stmt = $this->pdo->prepare('SELECT p.id, p.legacy_id, p.last_name, p.first_name, p.middle_name FROM persons p JOIN person_document pd ON p.id = pd.person_id JOIN documents d ON d.id = pd.document_id WHERE d.filename = :filename ORDER BY p.last_name, p.first_name');
+        $stmt->execute([':filename' => $filename]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 }

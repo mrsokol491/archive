@@ -5,6 +5,17 @@ require_once __DIR__ . '/../src/bootstrap.php';
 require_once __DIR__ . '/../src/auth.php';
 
 $pageTitle = 'Админ-панель';
+$pageClass = 'admin-page';
+$pageJsList = [
+    'admin-paths.js',
+    'admin-core.js',
+    'admin-data.js',
+    'admin-ui.js',
+    'admin-forms.js',
+    'admin-linking.js',
+    'admin-import-export.js',
+    'admin-main.js',
+];
 $pageCss = 'admin.css';
 $pageJs = 'admin-main.js'; // Убедитесь, что этот файл подключает все остальные admin-*.js
 require_once __DIR__ . '/../src/Support/header.php';

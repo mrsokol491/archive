@@ -1,33 +1,36 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../config.php';
 
 $pageTitle = $pageTitle ?? 'Онлайн-архив';
+$pageClass = $pageClass ?? '';
 ?>
 <!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <?= \App\Support\Url::baseMetaTag() ?>
     <meta name="csrf-token" content="<?= htmlspecialchars(csrfToken(), ENT_QUOTES, 'UTF-8') ?>">
-    <title><?php echo htmlspecialchars($pageTitle); ?></title>
-    
-    <!-- ИСПРАВЛЕННЫЕ ПУТИ К CSS -->
-    <link rel="stylesheet" href="<?php echo WEB_CSS_PATH; ?>/common.css">
-    <?php if (isset($pageCss)): ?>
-        <link rel="stylesheet" href="<?php echo WEB_CSS_PATH; ?>/<?php echo htmlspecialchars($pageCss); ?>">
+    <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></title>
+    <link rel="stylesheet" href="<?= WEB_CSS_PATH ?>/common.css">
+    <?php if (!empty($pageCss)): ?>
+    <link rel="stylesheet" href="<?= WEB_CSS_PATH ?>/<?= htmlspecialchars($pageCss, ENT_QUOTES, 'UTF-8') ?>">
+    <?php endif; ?>
+    <?php if (!empty($pageJsModule) && !empty($pageJs)): ?>
+    <script type="module" src="<?= WEB_JS_PATH ?>/<?= htmlspecialchars($pageJs, ENT_QUOTES, 'UTF-8') ?>"></script>
+    <?php $pageJs = null; ?>
     <?php endif; ?>
 </head>
-<body>
-    <header>
-        <div class="container" style="display: flex; justify-content: space-between; align-items: center;">
-            <a href="<?php echo WEB_PROJECT_PATH; ?>/index.php" class="back-link" style="font-size: 1.2rem; font-weight: bold; text-decoration: none; color: white;">
-                🏛️ Онлайн-архив
-            </a>
-            <nav>
-                <a href="<?php echo WEB_PROJECT_PATH; ?>/index.php" style="color: white; margin-right: 15px; text-decoration: none;">Поиск</a>
-                <a href="<?php echo WEB_PROJECT_PATH; ?>/tree.php" style="color: white; margin-right: 15px; text-decoration: none;">Древо</a>
-                <a href="<?php echo WEB_PROJECT_PATH; ?>/admin.php" style="color: #fbbf24; text-decoration: none; font-weight: bold;">⚙️ Админ-панель</a>
+<body<?= !empty($pageClass) ? ' class="' . htmlspecialchars((string) $pageClass, ENT_QUOTES, 'UTF-8') . '"' : '' ?>>
+    <header class="site-header">
+        <div class="container site-header-row">
+            <a href="<?= WEB_PROJECT_PATH ?>/index.php" class="site-title">🏛️ Онлайн-архив</a>
+            <nav class="site-nav">
+                <a class="nav-link" href="<?= WEB_PROJECT_PATH ?>/index.php">Поиск</a>
+                <a class="nav-link" href="<?= WEB_PROJECT_PATH ?>/tree.php">Древо</a>
+                <a class="nav-link nav-admin" href="<?= WEB_PROJECT_PATH ?>/admin.php">⚙️ Админ-панель</a>
             </nav>
         </div>
     </header>

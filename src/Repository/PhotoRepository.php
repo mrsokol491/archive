@@ -40,21 +40,30 @@ class PhotoRepository
         }
     }
 
-    public function findAll(): array
-    {
-        $stmt = $this->pdo->query('SELECT p.filename, p.title, COUNT(pp.person_id) as person_count FROM photos p LEFT JOIN person_photo pp ON p.id = pp.photo_id GROUP BY p.id ORDER BY p.filename');
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
-    }
-
-    public function delete(string $filename): bool
-    {
-        $stmt = $this->pdo->prepare('DELETE FROM photos WHERE filename = :filename');
-        $stmt->execute([':filename' => $filename]);
-        return $stmt->rowCount() > 0;
-    }
-
     public function count(): int
     {
         return (int) $this->pdo->query('SELECT COUNT(*) FROM photos')->fetchColumn();
+    }
+
+    public function findByPersonId(int $personId): array
+    {
+        $stmt = $this->pdo->prepare('
+            SELECT p.*
+            FROM photos p
+            JOIN person_photo pp ON p.id = pp.photo_id
+            WHERE pp.person_id = :person_id
+            ORDER BY p.filename
+        ');
+        $stmt->execute([':person_id' => $personId]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function findAll(int $offset = 0, int $limit = 200): array
+    {
+        $stmt = $this->pdo->prepare('SELECT p.*, (SELECT COUNT(*) FROM person_photo pp WHERE pp.photo_id = p.id) AS person_count FROM photos p ORDER BY p.id LIMIT :limit OFFSET :offset');
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 }

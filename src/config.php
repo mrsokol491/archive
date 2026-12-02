@@ -97,22 +97,50 @@ function logSecurity(string $event): void
 // Получение данных из legacy JSON (для обратной совместимости)
 function getArchiveData(): array
 {
-    if (!file_exists(PERSONS_JSON)) {
-        return ['persons' => [], 'photosMetadata' => [], 'documentsMetadata' => []];
+    $pdo = \App\Database::getInstance();
+    $persons = [];
+    foreach ($pdo->query('SELECT * FROM persons ORDER BY id') as $r) {
+        $persons[] = [
+            'id' => (string) ($r['legacy_id'] ?? $r['id']),
+            'lastName' => (string) ($r['last_name'] ?? ''),
+            'firstName' => (string) ($r['first_name'] ?? ''),
+            'middleName' => (string) ($r['middle_name'] ?? ''),
+            'birthDate' => (string) ($r['birth_date'] ?? ''),
+            'birthPlace' => (string) ($r['birth_place'] ?? ''),
+            'deathDate' => (string) ($r['death_date'] ?? ''),
+            'gender' => match ((string) ($r['gender'] ?? 'unknown')) {
+                'male' => 'Мужской', 'female' => 'Женский', default => '',
+            },
+            'mainPhoto' => (string) ($r['main_photo'] ?? ''),
+            'biography' => (string) ($r['biography'] ?? ''),
+            'gedcomId' => (string) ($r['gedcom_id'] ?? ''),
+        ];
     }
-    $rawData = json_decode((string) file_get_contents(PERSONS_JSON), true);
-    if (!is_array($rawData)) {
-        return ['persons' => [], 'photosMetadata' => [], 'documentsMetadata' => []];
+    $photosMetadata = [];
+    foreach ($pdo->query('SELECT filename FROM photos ORDER BY id') as $p) {
+        $photosMetadata[$p['filename']] = [];
     }
-    $cleanData = [];
-    foreach ($rawData as $key => $value) {
-        $cleanData[trim((string) $key)] = $value;
+    foreach ($pdo->query('SELECT p.filename, pr.legacy_id FROM person_photo pp JOIN photos p ON p.id = pp.photo_id JOIN persons pr ON pr.id = pp.person_id') as $row) {
+        if (array_key_exists($row['filename'], $photosMetadata)) {
+            $photosMetadata[$row['filename']][] = (string) $row['legacy_id'];
+        }
     }
-    return [
-        'persons' => $cleanData['persons'] ?? [],
-        'photosMetadata' => $cleanData['photosMetadata'] ?? [],
-        'documentsMetadata' => $cleanData['documentsMetadata'] ?? [],
-    ];
+    $documentsMetadata = [];
+    foreach ($pdo->query('SELECT * FROM documents ORDER BY id') as $d) {
+        $documentsMetadata[$d['filename']] = [
+            'title' => (string) ($d['title'] ?? ''),
+            'type' => (string) ($d['type'] ?? ''),
+            'date' => (string) ($d['date'] ?? ''),
+            'description' => (string) ($d['description'] ?? ''),
+            'people' => [],
+        ];
+    }
+    foreach ($pdo->query('SELECT d.filename, pr.legacy_id FROM person_document pd JOIN documents d ON d.id = pd.document_id JOIN persons pr ON pr.id = pd.person_id') as $row) {
+        if (array_key_exists($row['filename'], $documentsMetadata)) {
+            $documentsMetadata[$row['filename']]['people'][] = (string) $row['legacy_id'];
+        }
+    }
+    return ['persons' => $persons, 'photosMetadata' => $photosMetadata, 'documentsMetadata' => $documentsMetadata];
 }
 
 // CSRF-защита

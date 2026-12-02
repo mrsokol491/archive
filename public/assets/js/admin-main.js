@@ -3,7 +3,7 @@
 document.addEventListener('DOMContentLoaded', async function() {
     console.log('Админ-панель: инициализация...');
     try {
-        initNavigation();
+        // initNavigation(); // отключено: HTML использует inline onclick="showTab(...)"
         initForms();
         initFilters();
         initPagination();

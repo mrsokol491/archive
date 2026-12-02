@@ -8,6 +8,8 @@
 Doc/data/*
 !/Doc/data/.gitkeep
 
+/migrations/
+
 # === Runtime-данные: содержимое игнорируем, структуру храним ===
 /data/*
 !/data/.gitkeep
