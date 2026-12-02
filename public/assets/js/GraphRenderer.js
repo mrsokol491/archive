@@ -207,8 +207,9 @@ class GraphRenderer {
             g.addEventListener('click', () => {
                 // Извлекаем чистый ID для URL (убираем @)
                 const cleanId = id.replace(/@/g, '');
-                // Перенаправляем на person.php
-                window.location.href = `person.php?id=${encodeURIComponent(cleanId)}`;
+                // Перенаправляем на person.php (prefix-safe: BASE_PATH из meta[app-base])
+                const base = (document.querySelector('meta[name="app-base"]')?.content || '').replace(/\/$/, '');
+                window.location.href = `${base}/person.php?id=${encodeURIComponent(cleanId)}`;
             });
 
             this.g.appendChild(g);
