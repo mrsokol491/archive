@@ -7,10 +7,22 @@ import { apiPost } from './archive-api.js';
  * Собирает payload контракта save_data.php из глобального состояния админки
  * (persons / photosMetadata / documentsMetadata объявлены в admin-core.js).
  */
+/**
+ * Читает let-глобалы admin-core.js лексически: они не свойства window.
+ * Fallback на window.* — если состояние опубликовано явно.
+ */
+function readAdminState() {
+    return {
+        persons: typeof persons !== 'undefined' ? persons : (window.persons || []),
+        photosMetadata: typeof photosMetadata !== 'undefined' ? photosMetadata : (window.photosMetadata || {}),
+        documentsMetadata: typeof documentsMetadata !== 'undefined' ? documentsMetadata : (window.documentsMetadata || {}),
+    };
+}
 function buildPayload() {
-    const persons = Array.isArray(window.persons) ? window.persons : [];
-    const photosMetadata = window.photosMetadata || {};
-    const documentsMetadata = window.documentsMetadata || {};
+    const state = readAdminState();
+    const persons = Array.isArray(state.persons) ? state.persons : [];
+    const photosMetadata = state.photosMetadata || {};
+    const documentsMetadata = state.documentsMetadata || {};
 
     // Контракт API принимает только эти три ключа (UNEXPECTED_KEYS иначе).
     const cleanPersons = persons.map((p) => ({
