@@ -2,7 +2,8 @@ import { BASE_PATH, apiGet, mediaPhoto } from './archive-api.js';
 
 const container = document.getElementById('personCard');
 document.body.classList.add('person-page');
-const id = parseInt(new URLSearchParams(window.location.search).get('id') || '0', 10);
+
+const rawId = (new URLSearchParams(window.location.search).get('id') || '').trim();
 
 const esc = (s) => { const d = document.createElement('div'); d.textContent = String(s ?? ''); return d.innerHTML; };
 
@@ -52,10 +53,10 @@ function render(person, photos, docs) {
 }
 
 async function load() {
-    if (!id) { fail('Не указан идентификатор персоны.', load); return; }
+    if (!rawId) { fail('Не указан идентификатор персоны.', load); return; }
     setState('<div class="person-loading">Загрузка…</div>', 'loading');
     try {
-        const data = await apiGet('/api/person.php', { id });
+        const data = await apiGet('/api/person.php', { id: rawId });
         render(data.person, data.photos || [], data.documents || []);
     } catch (e) {
         fail('Не удалось загрузить карточку персоны.', load);

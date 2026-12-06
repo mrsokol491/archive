@@ -17,7 +17,7 @@ class GEDCOMParser {
         let currentType = ''; // 'person' или 'family'
         let currentPerson = null;
         let currentFamily = null;
-        
+
         // Флаги состояния для обработки вложенных тегов (BIRT/DEAT)
         let expectingBirthDate = false;
         let expectingDeathDate = false;
@@ -25,7 +25,7 @@ class GEDCOMParser {
         for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
             const rawLine = lines[lineIndex];
             const line = rawLine.replace(/\r$/, '').trim(); // Удаляем CR и пробелы по краям
-            
+
             if (!line) continue;
 
             // Регулярное выражение для разбора строки GEDCOM: Уровень [ID] Тег [Значение]
@@ -83,7 +83,7 @@ class GEDCOMParser {
                         if (slashMatch) {
                             const part1 = slashMatch[1].trim();
                             const part2 = slashMatch[2].trim();
-                            
+
                             if (!part1 && part2) {
                                 currentPerson.surname = part2;
                             } else if (part1 && part2) {
@@ -115,7 +115,7 @@ class GEDCOMParser {
                     case 'DATE':
                         // Очистка от маркеров календарей (например, @#DJULIAN@)
                         let cleanDate = value.replace(/@#DJULIAN@/g, '').trim();
-                        
+
                         if (expectingBirthDate) {
                             currentPerson.birth = cleanDate;
                             expectingBirthDate = false;
@@ -131,7 +131,7 @@ class GEDCOMParser {
                         currentPerson.spouseInFamily.push(value);
                         break;
                 }
-            } 
+            }
             // Обработка записей о семьях
             else if (currentType === 'family' && currentFamily) {
                 switch (tag) {
@@ -202,7 +202,7 @@ class GEDCOMParser {
             // Берем первую семью (обычно она одна)
             const famId = person.childInFamily[0];
             const family = this.families.get(famId);
-            
+
             if (family) {
                 // Добавляем отца
                 if (family.husband) {
@@ -236,7 +236,7 @@ class GEDCOMParser {
                             const siblingInfo = this._buildPersonInfo(sibling);
                             nodes.set(sibling.id, siblingInfo);
                             // Связи с родителями уже добавлены выше
-                            if (family.husband) parentChildLinks.push({ parent: family.husband, child: childId });  
+                            if (family.husband) parentChildLinks.push({ parent: family.husband, child: childId });
                             if (family.wife) parentChildLinks.push({ parent: family.wife, child: childId });
                         }
                     }
@@ -251,12 +251,12 @@ class GEDCOMParser {
 
             // Определяем второго супруга
             const spouseId = (family.husband === personId) ? family.wife : family.husband;
-            
+
             if (spouseId) {
                 const spouse = this.people.get(spouseId);
                 if (spouse) {
                     const spouseInfo = this._buildPersonInfo(spouse);
-                    nodes.set(spouse.id, spouseInfo); 
+                    nodes.set(spouse.id, spouseInfo);
                     marriages.push({ spouse1: personId, spouse2: spouseId });
                 }
             }
@@ -267,10 +267,10 @@ class GEDCOMParser {
                 if (child) {
                     const childInfo = this._buildPersonInfo(child);
                     nodes.set(child.id, childInfo);
-                    
+
                     // Связь с центральной персоной
                     parentChildLinks.push({ parent: personId, child: childId });
-                    
+
                     // Связь со вторым супругом (если есть)
                     if (spouseId) {
                         parentChildLinks.push({ parent: spouseId, child: childId });
@@ -285,5 +285,41 @@ class GEDCOMParser {
             marriages,
             parentChildLinks
         };
+    }
+
+    /**
+     * Адаптер для GraphRenderer: {people: Map, edges: []}.
+     * Уровни: родители -1, центр/супруги/сиблинги 0, дети +1.
+     */
+    extractFamily(personId) {
+        const graph = this.getFamilyGraph(personId);
+        if (!graph) return null;
+
+        const levels = new Map([[graph.centerId, 0]]);
+        for (const link of graph.parentChildLinks) {
+            if (link.child === graph.centerId) levels.set(link.parent, -1);
+            if (link.parent === graph.centerId) levels.set(link.child, 1);
+        }
+        for (const m of graph.marriages) {
+            if (m.spouse1 === graph.centerId) levels.set(m.spouse2, 0);
+            if (m.spouse2 === graph.centerId) levels.set(m.spouse1, 0);
+        }
+
+        const people = new Map();
+        for (const n of graph.nodes) {
+            people.set(n.id, {
+                level: levels.get(n.id) ?? 0,
+                lastName: n.surname || '',
+                firstName: n.givenName || n.name || '',
+                birthDate: n.birth || '',
+                deathDate: n.death || ''
+            });
+        }
+
+        const edges = graph.parentChildLinks.map(l => ({ source: l.parent, target: l.child }));
+        for (const m of graph.marriages) {
+            edges.push({ source: m.spouse1, target: m.spouse2 });
+        }
+        return { people, edges };
     }
 }

@@ -18,9 +18,34 @@ class GraphRenderer {
         this.isDragging = false;
         this.startX = 0;
         this.startY = 0;
+        this.lastPositions = null;
+
+        // Inline-стили контейнера: раскладка не зависит от наличия/версии tree.css
+        this.container.style.position = 'relative';
+        this.container.style.overflow = 'hidden';
+        this.container.style.width = '100%';
+        this.container.style.height = 'calc(100vh - 250px)';
+        this.container.style.minHeight = '420px';
+        this.container.style.background = '#f9fafb';
+        this.container.style.border = '1px solid #e5e7eb';
+        this.container.style.borderRadius = '12px';
+        this.container.style.backgroundImage =
+            'linear-gradient(#e5e7eb 1px, transparent 1px), linear-gradient(90deg, #e5e7eb 1px, transparent 1px)';
+        this.container.style.backgroundSize = '40px 40px';
+        this.container.style.cursor = 'grab';
 
         this.initSVG();
         this.initInteractions();
+
+        // Перемер после полной загрузки страницы и при изменении окна
+        window.addEventListener('load', () => this.recenter());
+        window.addEventListener('resize', () => this.recenter());
+    }
+
+    recenter() {
+        if (this.lastPositions) {
+            this.centerGraph(this.lastPositions, 180, 70);
+        }
     }
 
     initSVG() {
@@ -31,6 +56,9 @@ class GraphRenderer {
         this.svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         this.svg.setAttribute('width', '100%');
         this.svg.setAttribute('height', '100%');
+        this.svg.style.width = '100%';
+        this.svg.style.height = '100%';
+        this.svg.style.display = 'block';
         this.svg.style.cursor = 'grab';
 
         // Создаем группу для применения трансформаций
@@ -46,12 +74,35 @@ class GraphRenderer {
     addZoomControls() {
         const controls = document.createElement('div');
         controls.className = 'zoom-controls';
+        // Inline: панель видима всегда, даже без CSS-правила .zoom-controls
+        controls.style.position = 'absolute';
+        controls.style.right = '16px';
+        controls.style.bottom = '16px';
+        controls.style.display = 'flex';
+        controls.style.flexDirection = 'column';
+        controls.style.gap = '8px';
+        controls.style.zIndex = '10';
         controls.innerHTML = `
             <button class="zoom-btn" id="zoomIn" title="Увеличить">+</button>
             <button class="zoom-btn" id="zoomReset" title="Сбросить">⟲</button>
             <button class="zoom-btn" id="zoomOut" title="Уменьшить">−</button>
         `;
         this.container.appendChild(controls);
+
+        controls.querySelectorAll('button').forEach((btn) => {
+            btn.style.width = '36px';
+            btn.style.height = '36px';
+            btn.style.background = '#ffffff';
+            btn.style.border = '1px solid #d1d5db';
+            btn.style.borderRadius = '8px';
+            btn.style.cursor = 'pointer';
+            btn.style.fontSize = '1.2rem';
+            btn.style.color = '#374151';
+            btn.style.display = 'flex';
+            btn.style.alignItems = 'center';
+            btn.style.justifyContent = 'center';
+            btn.style.boxShadow = '0 4px 6px -1px rgba(0,0,0,0.1)';
+        });
 
         document.getElementById('zoomIn').addEventListener('click', () => this.zoom(1.2));
         document.getElementById('zoomOut').addEventListener('click', () => this.zoom(0.8));
@@ -70,11 +121,8 @@ class GraphRenderer {
         const levelHeight = 120;
         const siblingGap = 40;
 
-        // Простой алгоритм раскладки дерева (упрощенный Reingold-Tilford или послойный)
-        // Для полноценного дерева лучше использовать библиотеку типа d3-hierarchy, 
-        // но здесь реализуем базовую послойную отрисовку для автономности.
-        
         const positions = this.calculateLayout(familyData, nodeWidth, nodeHeight, levelHeight, siblingGap);
+        this.lastPositions = positions;
 
         // 1. Рисуем связи (ребра)
         this.drawEdges(familyData, positions, highlightId);
@@ -82,13 +130,13 @@ class GraphRenderer {
         // 2. Рисуем узлы (вершины)
         this.drawNodes(familyData, positions, nodeWidth, nodeHeight, highlightId);
 
-        // Центрируем граф
+        // Центрируем граф сейчас и после финальной раскладки страницы
         this.centerGraph(positions, nodeWidth, nodeHeight);
+        requestAnimationFrame(() => this.centerGraph(positions, nodeWidth, nodeHeight));
     }
 
     calculateLayout(familyData, nodeWidth, nodeHeight, levelHeight, siblingGap) {
         const positions = new Map();
-        let currentX = 0;
 
         // Группируем по поколениям (уровням)
         const levels = new Map();
@@ -100,14 +148,13 @@ class GraphRenderer {
 
         // Сортируем уровни и распределяем X
         const sortedLevels = Array.from(levels.keys()).sort((a, b) => a - b);
-        
+
         sortedLevels.forEach(level => {
             const nodesAtLevel = levels.get(level);
-            // Простая эвристика: сортируем по ID или имени для стабильности
             nodesAtLevel.sort((a, b) => (a.person.lastName || '').localeCompare(b.person.lastName || ''));
-            
+
             let startX = 0;
-            nodesAtLevel.forEach((node, index) => {
+            nodesAtLevel.forEach((node) => {
                 positions.set(node.id, {
                     x: startX,
                     y: level * levelHeight,
@@ -129,23 +176,35 @@ class GraphRenderer {
             if (!sourcePos || !targetPos) return;
 
             const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-            
-            // Кривая Безье для плавной связи
-            const startX = sourcePos.x + sourcePos.width / 2;
-            const startY = sourcePos.y + sourcePos.height;
-            const endX = targetPos.x + targetPos.width / 2;
-            const endY = targetPos.y;
-            const controlY = (startY + endY) / 2;
+            let d;
 
-            const d = `M ${startX} ${startY} C ${startX} ${controlY}, ${endX} ${controlY}, ${endX} ${endY}`;
-            
+            if (sourcePos.y === targetPos.y) {
+                // Один уровень (супруги/сиблинги) — горизонтальная связь
+                const y = sourcePos.y + sourcePos.height / 2;
+                const left = sourcePos.x < targetPos.x ? sourcePos : targetPos;
+                const right = sourcePos.x < targetPos.x ? targetPos : sourcePos;
+                d = `M ${left.x + left.width} ${y} L ${right.x} ${y}`;
+            } else {
+                // Кривая Безье для плавной межпоколенной связи
+                const startX = sourcePos.x + sourcePos.width / 2;
+                const startY = sourcePos.y + sourcePos.height;
+                const endX = targetPos.x + targetPos.width / 2;
+                const endY = targetPos.y;
+                const controlY = (startY + endY) / 2;
+                d = `M ${startX} ${startY} C ${startX} ${controlY}, ${endX} ${controlY}, ${endX} ${endY}`;
+            }
+
             path.setAttribute('d', d);
             path.setAttribute('class', 'tree-edge');
-            
-            // Подсветка связей, если один из узлов выделен
-            if (edge.source === highlightId || edge.target === highlightId) {
+
+            const isHi = edge.source === highlightId || edge.target === highlightId;
+            if (isHi) {
                 path.classList.add('highlighted');
             }
+            // Inline-стиль сильнее таблицы стилей: ребро видно при любом локальном CSS
+            path.style.fill = 'none';
+            path.style.stroke = isHi ? '#3b82f6' : '#9ca3af';
+            path.style.strokeWidth = isHi ? '3px' : '2px';
 
             this.g.appendChild(path);
         });
@@ -156,11 +215,9 @@ class GraphRenderer {
             const pos = positions.get(id);
             if (!pos) return;
 
+            const isHi = id === highlightId;
             const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-            g.setAttribute('class', 'tree-node');
-            if (id === highlightId) {
-                g.classList.add('highlighted');
-            }
+            g.setAttribute('class', 'tree-node' + (isHi ? ' highlighted' : ''));
             g.setAttribute('transform', `translate(${pos.x}, ${pos.y})`);
             g.style.cursor = 'pointer';
 
@@ -169,6 +226,10 @@ class GraphRenderer {
             rect.setAttribute('width', nodeWidth);
             rect.setAttribute('height', nodeHeight);
             rect.setAttribute('rx', 8);
+            // Inline-стили: карточка не может стать чёрной из-за локального CSS
+            rect.style.fill = isHi ? '#f0fdf4' : '#ffffff';
+            rect.style.stroke = isHi ? '#22c55e' : '#d1d5db';
+            rect.style.strokeWidth = isHi ? '3px' : '2px';
             g.appendChild(rect);
 
             // Имя
@@ -177,9 +238,11 @@ class GraphRenderer {
             textName.setAttribute('y', nodeHeight / 2 - 5);
             textName.setAttribute('text-anchor', 'middle');
             textName.setAttribute('class', 'node-name');
-            
+            textName.style.fill = '#1f2937';
+            textName.style.fontSize = '14px';
+            textName.style.fontWeight = '600';
+
             const fullName = `${person.lastName || ''} ${person.firstName || ''}`.trim() || 'Неизвестно';
-            // Обрезаем длинное имя
             textName.textContent = fullName.length > 20 ? fullName.substring(0, 18) + '...' : fullName;
             g.appendChild(textName);
 
@@ -189,7 +252,9 @@ class GraphRenderer {
             textDates.setAttribute('y', nodeHeight / 2 + 15);
             textDates.setAttribute('text-anchor', 'middle');
             textDates.setAttribute('class', 'node-dates');
-            
+            textDates.style.fill = '#6b7280';
+            textDates.style.fontSize = '12px';
+
             const dates = `${person.birthDate || '?'} – ${person.deathDate || 'н.в.'}`;
             textDates.textContent = dates.length > 20 ? dates.substring(0, 18) + '...' : dates;
             g.appendChild(textDates);
@@ -200,14 +265,14 @@ class GraphRenderer {
             textId.setAttribute('y', nodeHeight - 8);
             textId.setAttribute('text-anchor', 'middle');
             textId.setAttribute('class', 'node-id');
+            textId.style.fill = '#9ca3af';
+            textId.style.fontSize = '10px';
             textId.textContent = id.replace(/@/g, '');
             g.appendChild(textId);
 
             // Клик по узлу -> переход на страницу персоны
             g.addEventListener('click', () => {
-                // Извлекаем чистый ID для URL (убираем @)
                 const cleanId = id.replace(/@/g, '');
-                // Перенаправляем на person.php (prefix-safe: BASE_PATH из meta[app-base])
                 const base = (document.querySelector('meta[name="app-base"]')?.content || '').replace(/\/$/, '');
                 window.location.href = `${base}/person.php?id=${encodeURIComponent(cleanId)}`;
             });
@@ -232,18 +297,17 @@ class GraphRenderer {
         const graphWidth = maxX - minX;
         const graphHeight = maxY - minY;
 
-        const containerWidth = this.container.clientWidth;
-        const containerHeight = this.container.clientHeight;
+        // Защита от замера до финальной раскладки: fallback на размеры окна
+        const containerWidth = this.container.clientWidth || (window.innerWidth - 80);
+        const containerHeight = this.container.clientHeight || 480;
 
-        // Вычисляем масштаб, чтобы граф поместился с отступами
         const padding = 40;
         const scaleX = (containerWidth - padding * 2) / graphWidth;
         const scaleY = (containerHeight - padding * 2) / graphHeight;
-        
-        this.scale = Math.min(scaleX, scaleY, 1); // Не увеличиваем больше 1x при инициализации
-        if (this.scale < 0.2) this.scale = 0.2; // Минимальный масштаб
 
-        // Центрируем
+        this.scale = Math.min(scaleX, scaleY, 1);
+        if (this.scale < 0.2) this.scale = 0.2;
+
         this.panX = (containerWidth - graphWidth * this.scale) / 2 - minX * this.scale;
         this.panY = (containerHeight - graphHeight * this.scale) / 2 - minY * this.scale;
 
@@ -252,7 +316,7 @@ class GraphRenderer {
 
     zoom(factor) {
         this.scale *= factor;
-        this.scale = Math.max(0.1, Math.min(this.scale, 5)); // Ограничения зума
+        this.scale = Math.max(0.1, Math.min(this.scale, 5));
         this.updateTransform();
     }
 

@@ -13,6 +13,7 @@ $pageClass = $pageClass ?? '';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <?= \App\Support\Url::baseMetaTag() ?>
+    <link rel="icon" href="<?= \App\Support\Url::to('/favicon.ico') ?>">
     <meta name="csrf-token" content="<?= htmlspecialchars(csrfToken(), ENT_QUOTES, 'UTF-8') ?>">
     <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></title>
     <link rel="stylesheet" href="<?= WEB_CSS_PATH ?>/common.css">

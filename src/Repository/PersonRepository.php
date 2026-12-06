@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Repository;
@@ -17,10 +18,10 @@ class PersonRepository
 
     private function normalizeGender(mixed $value): string
     {
-        $v = mb_strtolower(trim((string) $value));
-        return match (true) {
-            in_array($v, ['male', 'м', 'мужской', 'man', 'boy', 'муж'], true) => 'male',
-            in_array($v, ['female', 'ж', 'женский', 'woman', 'girl', 'жен'], true) => 'female',
+        $v = mb_strtolower(trim((string)$value));
+        return match(true){
+            in_array($v, ['male','м','мужской','man','boy','муж'], true) => 'male',
+            in_array($v, ['female','ж','женский','woman','girl','жен'], true) => 'female',
             default => 'unknown',
         };
     }
@@ -45,8 +46,8 @@ class PersonRepository
 
     public function search(string $q): array
     {
-        $term = '%' . str_replace(['%', '_'], ['\\%', '\\_'], $q) . '%';
-        $stmt = $this->pdo->prepare($this->selectWithCounts() . " WHERE p.last_name LIKE :t ESCAPE '\\' OR p.first_name LIKE :t ESCAPE '\\' OR p.middle_name LIKE :t ESCAPE '\\' OR p.birth_place LIKE :t ESCAPE '\\' OR p.biography LIKE :t ESCAPE '\\' ORDER BY p.last_name, p.first_name LIMIT 50");
+        $term = '%' . str_replace(['%','_'], ['\%','\_'], $q) . '%';
+        $stmt = $this->pdo->prepare($this->selectWithCounts() . " WHERE p.last_name LIKE :t ESCAPE '\' OR p.first_name LIKE :t ESCAPE '\' OR p.middle_name LIKE :t ESCAPE '\' OR p.birth_place LIKE :t ESCAPE '\' OR p.biography LIKE :t ESCAPE '\' ORDER BY p.last_name, p.first_name LIMIT 50");
         $stmt->execute([':t' => $term]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
@@ -70,11 +71,34 @@ class PersonRepository
         return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
     }
 
+    public function findByGedcomId(string $gedcomId): ?array
+    {
+        $gedcomId = trim($gedcomId);
+        if ($gedcomId === '') {
+            return null;
+        }
+        $bare = trim($gedcomId, '@');
+        $candidates = [$gedcomId];
+        if ($bare !== '') {
+            $candidates[] = '@' . $bare . '@';
+            $candidates[] = $bare;
+        }
+        $stmt = $this->pdo->prepare('SELECT * FROM persons WHERE gedcom_id = :g LIMIT 1');
+        foreach ($candidates as $candidate) {
+            $stmt->execute([':g' => $candidate]);
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            if ($row) {
+                return $row;
+            }
+        }
+        return null;
+    }
+
     public function upsert(array $person): int
     {
-        $legacyId = trim((string) ($person['id'] ?? ''));
-        $lastName = trim((string) ($person['lastName'] ?? '')) ?: 'Неизвестно';
-        $firstName = trim((string) ($person['firstName'] ?? '')) ?: 'Неизвестно';
+        $legacyId = trim((string)($person['id'] ?? ''));
+        $lastName = trim((string)($person['lastName'] ?? '')) ?: 'Неизвестно';
+        $firstName = trim((string)($person['firstName'] ?? '')) ?: 'Неизвестно';
         $params = [
             ':last_name' => $lastName,
             ':first_name' => $firstName,
@@ -91,11 +115,11 @@ class PersonRepository
         if ($existing) {
             $stmt = $this->pdo->prepare('UPDATE persons SET last_name=:last_name, first_name=:first_name, middle_name=:middle_name, birth_date=:birth_date, birth_place=:birth_place, death_date=:death_date, gender=:gender, main_photo=:main_photo, biography=:biography, gedcom_id=:gedcom_id, updated_at=CURRENT_TIMESTAMP WHERE legacy_id=:legacy_id');
             $stmt->execute($params + [':legacy_id' => $legacyId]);
-            return (int) $existing['id'];
+            return (int)$existing['id'];
         }
         $stmt = $this->pdo->prepare('INSERT INTO persons (legacy_id, last_name, first_name, middle_name, birth_date, birth_place, death_date, gender, main_photo, biography, gedcom_id) VALUES (:legacy_id, :last_name, :first_name, :middle_name, :birth_date, :birth_place, :death_date, :gender, :main_photo, :biography, :gedcom_id)');
         $stmt->execute($params + [':legacy_id' => $legacyId]);
-        return (int) $this->pdo->lastInsertId();
+        return (int)$this->pdo->lastInsertId();
     }
 
     public function deleteByLegacyId(string $legacyId): bool
@@ -107,6 +131,6 @@ class PersonRepository
 
     public function count(): int
     {
-        return (int) $this->pdo->query('SELECT COUNT(*) FROM persons')->fetchColumn();
+        return (int)$this->pdo->query('SELECT COUNT(*) FROM persons')->fetchColumn();
     }
 }
