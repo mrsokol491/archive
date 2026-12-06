@@ -64,16 +64,32 @@ try {
             }
         }
         if ($record !== null) {
-            foreach (['birth' => 'birth_date', 'death' => 'death_date'] as $gedField => $dbField) {
+            // Даты и места: пустые поля БД дополняем из GEDCOM (БД приоритетнее)
+            $pairs = [
+                'birth'       => 'birth_date',
+                'birth_place' => 'birth_place',
+                'death'       => 'death_date',
+                'death_place' => 'death_place',
+            ];
+            foreach ($pairs as $gedField => $dbField) {
                 $dbValue = trim((string)($person[$dbField] ?? ''));
                 $gedValue = trim((string)($record[$gedField] ?? ''));
                 if ($dbValue === '' && $gedValue !== '') {
                     $person[$dbField] = $gedValue;
                 }
             }
+
             $dbGender = (string)($person['gender'] ?? '');
             if (($dbGender === '' || $dbGender === 'unknown') && !empty($record['sex'])) {
                 $person['gender'] = $record['sex'] === 'M' ? 'male' : ($record['sex'] === 'F' ? 'female' : 'unknown');
+            }
+
+            // Фотографии из GEDCOM (обычно HTTP-URL, ещё не скачаны): отдаём на фронт
+            if (!empty($record['photo_urls'])) {
+                $urls = array_values(array_filter($record['photo_urls'], static fn($u) => is_string($u) && $u !== ''));
+                if ($urls !== []) {
+                    $person['gedcom_photo_urls'] = $urls;
+                }
             }
         }
         $person['gedcom_xref'] = is_array($record ?? null) ? (string)$record['id'] : (string)($person['gedcom_id'] ?? '');
@@ -92,7 +108,63 @@ try {
     $photos = $id > 0 ? (new PhotoRepository())->findByPersonId($id) : [];
     $documents = $id > 0 ? (new DocumentRepository())->findByPersonId($id) : [];
 
-    // Аватарка: если основной нет — берём первое отмеченное фото (пока пользователь не задал основную в админке)
+    // Защита от GEDCOM-ссылок, сохранённых в main_photo по ошибке
+    if (str_starts_with((string)($person['main_photo'] ?? ''), 'http')) {
+        $person['main_photo'] = '';
+    }
+
+    // Автоскачивание фото из GEDCOM (если нет локальных и main_photo пуст)
+    if ($id > 0 && empty($photos) && trim((string)($person['main_photo'] ?? '')) === '' && !empty($person['gedcom_photo_urls'])) {
+        $url = $person['gedcom_photo_urls'][0];
+        $ext = strtolower(pathinfo((string)parse_url($url, PHP_URL_PATH), PATHINFO_EXTENSION));
+        if (!in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp'], true)) $ext = 'jpg';
+        
+        $xref = trim((string)($record['id'] ?? ''), '@');
+        $filename = 'gedcom_' . preg_replace('/[^a-zA-Z0-9_]/', '', $xref) . '.' . $ext;
+        $localPath = dirname(__DIR__) . '/media/photos/' . $filename;
+
+        $downloaded = false;
+        if (file_exists($localPath)) {
+            $downloaded = true;
+        } else {
+            // Скачиваем (с таймаутом 5 сек)
+            $ctx = stream_context_create(['http' => ['timeout' => 5], 'ssl' => ['verify_peer' => false, 'verify_peer_name' => false]]);
+            $data = @file_get_contents($url, false, $ctx);
+            if ($data !== false && strlen($data) > 1000) {
+                @mkdir(dirname($localPath), 0775, true);
+                if (@file_put_contents($localPath, $data)) {
+                    $downloaded = true;
+                }
+            }
+        }
+
+        if ($downloaded) {
+            // Регистрируем в БД
+            $pdo = \App\Database::getInstance();
+            $stmt = $pdo->prepare('INSERT OR IGNORE INTO photos (filename, title, description) VALUES (:f, :t, :d)');
+            $stmt->execute([':f' => $filename, ':t' => 'GEDCOM (авто)', ':d' => 'Скачано автоматически']);
+            
+            $stmt = $pdo->prepare('SELECT id FROM photos WHERE filename = :f');
+            $stmt->execute([':f' => $filename]);
+            $photoId = (int)($stmt->fetchColumn() ?: 0);
+            
+            if ($photoId > 0) {
+                $stmt = $pdo->prepare('INSERT OR IGNORE INTO person_photo (person_id, photo_id) VALUES (:p, :ph)');
+                $stmt->execute([':p' => $id, ':ph' => $photoId]);
+            }
+            
+            // Обновляем person
+            $stmt = $pdo->prepare('UPDATE persons SET main_photo = :f WHERE id = :i');
+            $stmt->execute([':f' => $filename, ':i' => $id]);
+            $person['main_photo'] = $filename;
+            $person['avatar_source'] = 'gedcom_auto';
+
+            // Перечитываем фото
+            $photos = (new PhotoRepository())->findByPersonId($id);
+        }
+    }
+
+    // Аватарка: если основной нет — берём первое отмеченное фото
     if ($id > 0 && trim((string)($person['main_photo'] ?? '')) === '' && $photos !== []) {
         $person['main_photo'] = (string)$photos[0]['filename'];
         $person['avatar_source'] = 'photo_fallback';

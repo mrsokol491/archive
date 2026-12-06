@@ -323,11 +323,19 @@ function getTypeIcon(type) {
 }
 
 // Привязка глобальных обработчиков для кнопок пагинации
-document.addEventListener('DOMContentLoaded', () => {
-    ['persons', 'photos', 'documents'].forEach(tab => {
-        const prevBtn = document.getElementById(`prev-${tab}`);
-        const nextBtn = document.getElementById(`next-${tab}`);
-        if (prevBtn) prevBtn.addEventListener('click', () => goToPrevPage(tab));
-        if (nextBtn) nextBtn.addEventListener('click', () => goToNextPage(tab));
-    });
-});
+
+// ==================== ПАГИНАЦИЯ (глобальная) ====================
+
+// ==================== ПАГИНАЦИЯ (глобальная) ====================
+
+// ==================== ПАГИНАЦИЯ (глобальная) ====================
+window.changePage = function(tab, delta) {
+    if (!currentPage[tab]) currentPage[tab] = 1;
+    currentPage[tab] += delta;
+    if (currentPage[tab] < 1) currentPage[tab] = 1;
+    
+    // Вызываем конкретный рендер, минуя applyFilters (которая сбрасывает страницу)
+    if (tab === 'persons') renderPersonsList();
+    else if (tab === 'photos') renderPhotosList();
+    else if (tab === 'documents') renderDocumentsList();
+};

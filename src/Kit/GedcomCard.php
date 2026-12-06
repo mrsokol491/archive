@@ -37,7 +37,11 @@ class GedcomCard
         $birth = '';
         $death = '';
         $place = '';
+        $deathPlace = '';
+        $photoUrls = [];
         $expect = '';
+        $inObje = false;
+        $objeFile = '';
 
         while (($line = fgets($handle)) !== false) {
             $line = rtrim($line, "\r\n");
@@ -65,39 +69,45 @@ class GedcomCard
             $val = $sp === false ? '' : trim(substr($rest, $sp + 1));
 
             if ($level === 1) {
+                // закрываем предыдущий OBJE (если был)
+                if ($inObje && $objeFile !== '') {
+                    $photoUrls[] = $objeFile;
+                }
+                $inObje = false;
+                $objeFile = '';
                 $expect = '';
                 switch ($tag) {
-                    case 'NAME':
-                        $name = $val;
-                        break;
-                    case 'GIVN':
-                        $givn = $val;
-                        break;
-                    case 'SURN':
-                        $surn = $val;
-                        break;
-                    case 'SEX':
-                        $sex = $val;
-                        break;
-                    case 'BIRT':
-                        $expect = 'birth';
-                        break;
-                    case 'DEAT':
-                        $expect = 'death';
+                    case 'NAME':  $name = $val; break;
+                    case 'GIVN':  $givn = $val; break;
+                    case 'SURN':  $surn = $val; break;
+                    case 'SEX':   $sex  = $val; break;
+                    case 'BIRT':  $expect = 'birth'; break;
+                    case 'DEAT':  $expect = 'death'; break;
+                    case 'OBJE':
+                        if ($val === '') { $inObje = true; }
                         break;
                 }
-            } elseif ($level === 2 && $expect !== '') {
-                if ($tag === 'DATE') {
-                    if ($expect === 'birth') {
-                        $birth = self::normalizeDate($val);
-                    } else {
-                        $death = self::normalizeDate($val);
+            } elseif ($level === 2) {
+                if ($inObje) {
+                    if ($tag === 'FILE' && $val !== '') { $objeFile = $val; }
+                } elseif ($expect !== '') {
+                    if ($tag === 'DATE') {
+                        if ($expect === 'birth') {
+                            $birth = self::normalizeDate($val);
+                        } else {
+                            $death = self::normalizeDate($val);
+                        }
+                    } elseif ($tag === 'PLAC' && $val !== '') {
+                        if ($expect === 'birth') {
+                            $place = $val;
+                        } else {
+                            $deathPlace = $val;
+                        }
                     }
-                } elseif ($tag === 'PLAC' && $expect === 'birth') {
-                    $place = $val;
                 }
             }
         }
+        if ($inObje && $objeFile !== '') { $photoUrls[] = $objeFile; }
         fclose($handle);
 
         if (!$in) {
@@ -121,6 +131,8 @@ class GedcomCard
             'birth_date' => $birth,
             'birth_place' => $place,
             'death_date' => $death,
+            'death_place' => $deathPlace,
+            'photo_urls' => $photoUrls,
             'gender' => match (strtoupper($sex)) {
                 'M' => 'male',
                 'F' => 'female',

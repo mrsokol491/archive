@@ -1,12 +1,6 @@
 # === Медиа: содержимое игнорируем, структуру храним через .gitkeep ===
-/Doc/photos/*
-!/Doc/photos/.gitkeep
-/Doc/documents/*
-!/Doc/documents/.gitkeep
 /Doc/GEDCOM/*
 !/Doc/GEDCOM/.gitkeep
-Doc/data/*
-!/Doc/data/.gitkeep
 
 /migrations/
 

@@ -32,7 +32,7 @@ class DocumentRepository
         $this->pdo->prepare('DELETE FROM person_document WHERE document_id = :document_id')->execute([':document_id' => $docId]);
 
         $stmt = $this->pdo->prepare('INSERT OR IGNORE INTO person_document (person_id, document_id) VALUES (:person_id, :document_id)');
-        $personIdStmt = $this->pdo->prepare('SELECT id FROM persons WHERE legacy_id = :legacy_id');
+        $personIdStmt = $this->pdo->prepare('SELECT id FROM persons WHERE legacy_id = :legacy_id OR CAST(id AS TEXT) = :legacy_id LIMIT 1');
 
         foreach ($personLegacyIds as $legacyId) {
             $personIdStmt->execute([':legacy_id' => (string) $legacyId]);
@@ -41,6 +41,12 @@ class DocumentRepository
                 $stmt->execute([':person_id' => (int) $person['id'], ':document_id' => $docId]);
             }
         }
+    }
+
+    public function delete(string $filename): bool {
+        $stmt = $this->pdo->prepare('DELETE FROM documents WHERE filename = :filename');
+        $stmt->execute([':filename' => $filename]);
+        return $stmt->rowCount() > 0;
     }
 
     public function count(): int

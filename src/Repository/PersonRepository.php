@@ -90,7 +90,7 @@ class PersonRepository
 
     public function findByLegacyId(string $legacyId): ?array
     {
-        $stmt = $this->pdo->prepare('SELECT * FROM persons WHERE legacy_id = :legacy_id');
+        $stmt = $this->pdo->prepare('SELECT * FROM persons WHERE legacy_id = :legacy_id OR CAST(id AS TEXT) = :legacy_id LIMIT 1');
         $stmt->execute([':legacy_id' => $legacyId]);
         return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
     }
@@ -155,7 +155,7 @@ class PersonRepository
         ];
         $existing = $legacyId !== '' ? $this->findByLegacyId($legacyId) : null;
         if ($existing) {
-            $stmt = $this->pdo->prepare('UPDATE persons SET last_name=:last_name, first_name=:first_name, middle_name=:middle_name, birth_date=:birth_date, birth_place=:birth_place, death_date=:death_date, gender=:gender, main_photo=:main_photo, biography=:biography, gedcom_id=:gedcom_id, updated_at=CURRENT_TIMESTAMP WHERE legacy_id=:legacy_id');
+            $stmt = $this->pdo->prepare('UPDATE persons SET last_name=:last_name, first_name=:first_name, middle_name=:middle_name, birth_date=:birth_date, birth_place=:birth_place, death_date=:death_date, gender=:gender, main_photo=:main_photo, biography=:biography, gedcom_id=:gedcom_id, updated_at=CURRENT_TIMESTAMP WHERE legacy_id=:legacy_id OR CAST(id AS TEXT) = :legacy_id');
             $stmt->execute($params + [':legacy_id' => $legacyId]);
             return (int)$existing['id'];
         }
@@ -166,7 +166,7 @@ class PersonRepository
 
     public function deleteByLegacyId(string $legacyId): bool
     {
-        $stmt = $this->pdo->prepare('DELETE FROM persons WHERE legacy_id = :legacy_id');
+        $stmt = $this->pdo->prepare('DELETE FROM persons WHERE legacy_id = :legacy_id OR CAST(id AS TEXT) = :legacy_id');
         $stmt->execute([':legacy_id' => $legacyId]);
         return $stmt->rowCount() > 0;
     }

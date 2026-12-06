@@ -33,8 +33,6 @@ let editingDocumentFilename = null;
 let photosMap = new Map();
 let documentsMap = new Map();
 let personsMap = new Map();
-let personsMap = new Map();
-
 /**
  * Перестраивает карты photosMap и documentsMap из метаданных
  */

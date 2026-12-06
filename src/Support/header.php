@@ -36,4 +36,4 @@ $pageClass = $pageClass ?? '';
             </nav>
         </div>
     </header>
-    <main class="container">
+    <main class="<?= htmlspecialchars($pageMainClass ?? 'container', ENT_QUOTES, 'UTF-8') ?>">

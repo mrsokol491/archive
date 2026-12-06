@@ -16,7 +16,6 @@ $pageJsList = [
     'admin-suggest.js',
     'admin-import-export.js',
     'admin-main.js',
-    'admin-save.js', // ES-модуль: saveDataToServer() POST /api/save_data.php (CSRF из meta)
 ];
 $pageCss = 'admin.css';
 require_once __DIR__ . '/../src/Support/header.php';
@@ -67,9 +66,9 @@ $docsCount = count($data['documentsMetadata']);
             <div class="loading">Загрузка персон...</div>
         </div>
         <div class="pagination">
-            <button id="prev-persons" class="page-button">Предыдущий</button>
+            <button class="page-button" onclick="changePage('persons', -1)">Предыдущий</button>
             <span id="page-info-persons" class="page-info">Показано: 0 из 0</span>
-            <button id="next-persons" class="page-button">Следующий</button>
+            <button class="page-button" onclick="changePage('persons', 1)">Следующий</button>
         </div>
     </section>
 
@@ -90,9 +89,9 @@ $docsCount = count($data['documentsMetadata']);
             <div class="loading">Загрузка фотографий...</div>
         </div>
         <div class="pagination">
-            <button id="prev-photos" class="page-button">Предыдущий</button>
+            <button class="page-button" onclick="changePage('photos', -1)">Предыдущий</button>
             <span id="page-info-photos" class="page-info">Показано: 0 из 0</span>
-            <button id="next-photos" class="page-button">Следующий</button>
+            <button class="page-button" onclick="changePage('photos', 1)">Следующий</button>
         </div>
     </section>
 
@@ -115,9 +114,9 @@ $docsCount = count($data['documentsMetadata']);
             <div class="loading">Загрузка документов...</div>
         </div>
         <div class="pagination">
-            <button id="prev-documents" class="page-button">Предыдущий</button>
+            <button class="page-button" onclick="changePage('documents', -1)">Предыдущий</button>
             <span id="page-info-documents" class="page-info">Показано: 0 из 0</span>
-            <button id="next-documents" class="page-button">Следующий</button>
+            <button class="page-button" onclick="changePage('documents', 1)">Следующий</button>
         </div>
     </section>
 
@@ -155,9 +154,43 @@ $docsCount = count($data['documentsMetadata']);
             <ul id="linked-list" style="list-style:none;padding:15px;max-height:300px;overflow-y:auto;background:#f8f9fa;border-radius:8px;"></ul>
         <div style="margin-top:24px;">
             <h3>Автоподбор совпадений (GEDCOM и архив)</h3>
-            <p style="color:#6b7280;font-size:0.9rem;">Сервер сравнивает несвязанных персон по фамилии, имени, отчеству и датам. Каждая пара применяется только после вашего подтверждения.</p>
+            <p style="color:#6b7280;font-size:0.9rem;">Сервер сравнивает несвязанных персон по фамилии, имени, отчеству, датам и кровным родственникам, уже связанным ранее. Пары с уровнем <strong>high</strong> обычно безопасно связывать пакетом; <strong>medium</strong> и <strong>low</strong> просмотрите вручную.</p>
             <button id="btn-suggest" class="filter-button">Предложить совпадения</button>
-            <ul id="suggest-list" style="list-style:none;padding:15px;margin-top:12px;max-height:320px;overflow-y:auto;background:#f8f9fa;border-radius:8px;"></ul>
+            <div id="suggest-summary" style="display:none;margin-top:12px;padding:10px 14px;background:#eef2ff;border:1px solid #c7d2fe;border-radius:8px;font-size:0.95rem;"></div>
+            <div id="suggest-filters" style="display:none;margin-top:10px;gap:16px;align-items:center;flex-wrap:wrap;padding:10px 14px;background:#ffffff;border:1px solid #e5e7eb;border-radius:8px;">
+                <strong>Фильтр:</strong>
+                <label><input type="radio" name="suggest-conf" value="all" checked> Все</label>
+                <label><input type="radio" name="suggest-conf" value="high"> Только high</label>
+                <label><input type="radio" name="suggest-conf" value="medium"> Medium и выше</label>
+                <label><input type="radio" name="suggest-conf" value="low"> Только low</label>
+                <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;">
+                    <button id="btn-link-high" class="filter-button" style="background:#27ae60;" disabled>Связать все high</button>
+                    <button id="btn-link-selected" class="filter-button">Связать выбранные</button>
+                    <button id="btn-skip-selected" class="reset-button">Пропустить выбранные</button>
+                </div>
+            </div>
+            <div style="margin-top: 24px; border-top: 1px solid #e5e7eb; padding-top: 24px;">
+                <h3>👻 Восстановление пропущенных персон</h3>
+                <p style="color:#6b7280;font-size:0.9rem;">Персоны, которые есть в GEDCOM, имеют связанных родственников в архиве, но сами отсутствуют в БД. После создания их можно будет сразу связать.</p>
+                <button id="btn-find-missing" class="filter-button">Найти пропущенных</button>
+                <ul id="missing-list" style="list-style:none;padding:0;margin-top:12px;display:flex;flex-direction:column;gap:8px;"></ul>
+            </div>
+            <div style="margin-top:12px;max-height:520px;overflow-y:auto;border-radius:8px;background:#f8f9fa;">
+                <table id="suggest-table" style="width:100%;display:none;border-collapse:collapse;font-size:0.9rem;">
+                    <thead style="position:sticky;top:0;background:#f1f5f9;z-index:1;">
+                        <tr>
+                            <th style="padding:8px;width:32px;"><input type="checkbox" id="suggest-select-all"></th>
+                            <th style="padding:8px;text-align:left;">БД</th>
+                            <th style="padding:8px;text-align:left;">GEDCOM</th>
+                            <th style="padding:8px;width:60px;">Score</th>
+                            <th style="padding:8px;width:100px;">Confidence</th>
+                            <th style="padding:8px;text-align:left;">Причины</th>
+                            <th style="padding:8px;width:110px;"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="suggest-tbody"></tbody>
+                </table>
+            </div>
         </div>
         </div>
     </section>
@@ -312,9 +345,19 @@ $docsCount = count($data['documentsMetadata']);
         </div>
     </section>
 
-    <section id="tab-import-export" class="admin-section tab-content">
+        <section id="tab-import-export" class="admin-section tab-content">
         <h2>📥 Импорт / 📤 Экспорт данных</h2>
         <div class="import-export-actions">
+            <div class="import-export-button" style="border-color: #6366f1; background: #eef2ff;">
+                <h3>🖼️ Фото из GEDCOM</h3>
+                <p>Скачать все фото из GEDCOM и привязать их к персонам.</p>
+                <button id="btn-import-gedcom-photos" class="filter-button" style="background: #6366f1;" onclick="importGedcomPhotos()">Импортировать фото</button>
+            </div>
+            <div class="import-export-button" style="border-color: #f59e0b; background: #fff7ed;">
+                <h3>📂 Сканировать папки Doc/</h3>
+                <p>Найти файлы в Doc/photos и Doc/documents, которых нет в базе, и добавить их вручную.</p>
+                <button class="filter-button" style="background: #f59e0b;" onclick="scanUnindexedFiles()">Сканировать</button>
+            </div>
             <div class="import-export-button">
                 <h3>📊 Экспорт персон (CSV)</h3>
                 <p>Скачать список персон из SQLite в CSV для редактирования в Excel.</p>
@@ -322,14 +365,9 @@ $docsCount = count($data['documentsMetadata']);
             </div>
             <div class="import-export-button">
                 <h3>📥 Импорт персон (CSV)</h3>
-                <p>Загрузить персон из CSV в текущую сессию админки, затем сохранить на сервере.</p>
+                <p>Загрузить персон из CSV. Данные сразу уйдут в базу.</p>
                 <input type="file" id="csvImportFile" accept=".csv" style="display: none;" onchange="handleCSVImport(event)">
                 <button class="filter-button" onclick="document.getElementById('csvImportFile').click()">Загрузить CSV</button>
-            </div>
-            <div class="import-export-button" style="border-color: #27ae60; background: #f0fdf4;">
-                <h3>💾 Сохранить все изменения на сервере</h3>
-                <p>Записывает изменения в SQLite (data/archive.sqlite) и создаёт бэкап через VACUUM INTO.</p>
-                <button class="filter-button" style="background: #27ae60;" onclick="saveDataToServer()">Сохранить на сервере</button>
             </div>
         </div>
     </section>

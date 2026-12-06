@@ -29,7 +29,7 @@ class PhotoRepository
         $this->pdo->prepare('DELETE FROM person_photo WHERE photo_id = :photo_id')->execute([':photo_id' => $photoId]);
 
         $stmt = $this->pdo->prepare('INSERT OR IGNORE INTO person_photo (person_id, photo_id) VALUES (:person_id, :photo_id)');
-        $personIdStmt = $this->pdo->prepare('SELECT id FROM persons WHERE legacy_id = :legacy_id');
+        $personIdStmt = $this->pdo->prepare('SELECT id FROM persons WHERE legacy_id = :legacy_id OR CAST(id AS TEXT) = :legacy_id LIMIT 1');
 
         foreach ($personLegacyIds as $legacyId) {
             $personIdStmt->execute([':legacy_id' => (string) $legacyId]);
@@ -38,6 +38,12 @@ class PhotoRepository
                 $stmt->execute([':person_id' => (int) $person['id'], ':photo_id' => $photoId]);
             }
         }
+    }
+
+    public function delete(string $filename): bool {
+        $stmt = $this->pdo->prepare('DELETE FROM photos WHERE filename = :filename');
+        $stmt->execute([':filename' => $filename]);
+        return $stmt->rowCount() > 0;
     }
 
     public function count(): int

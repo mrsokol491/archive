@@ -17,13 +17,23 @@ try {
     $ged = (string) Config::get('GEDCOM_FILE', 'Doc/GEDCOM/family.ged');
     $gedPath = str_starts_with($ged, '/') ? $ged : $root . '/' . $ged;
 
-    $suggestions = GedcomMatcher::suggest($gedPath, Database::getInstance());
+    $min = isset($_GET['min']) ? max(0, min(100, (int)$_GET['min'])) : 50;
+    $limit = isset($_GET['limit']) ? max(1, min(1000, (int)$_GET['limit'])) : 500;
+
+    $suggestions = GedcomMatcher::suggest($gedPath, Database::getInstance(), $min, $limit);
+
+    $summary = ['high' => 0, 'medium' => 0, 'low' => 0];
+    foreach ($suggestions as $s) {
+        $key = $s['confidence'] ?? 'low';
+        $summary[$key] = ($summary[$key] ?? 0) + 1;
+    }
 
     echo json_encode([
         'ok' => true,
         'data' => [
             'suggestions' => $suggestions,
             'total' => count($suggestions),
+            'summary' => $summary,
         ],
     ], JSON_UNESCAPED_UNICODE);
 } catch (Throwable $e) {

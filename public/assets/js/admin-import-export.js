@@ -80,20 +80,45 @@ function handleCSVImport(event) {
             if (!header.includes('id')) throw new Error('В CSV нет колонки id');
             let added = 0;
             let updated = 0;
-            rows.slice(1).forEach((r) => {
-                const obj = {};
-                header.forEach((h, i) => { obj[h] = r[i] ?? ''; });
-                const id = String(obj.id ?? '').trim();
-                if (id === '') return;
-                obj.id = id;
-                const existing = persons.find((p) => String(p.id) === id);
-                if (existing) { Object.assign(existing, obj); updated++; }
-                else { persons.push(obj); added++; }
-            });
-            if (typeof rebuildMaps === 'function') rebuildMaps();
-            if (typeof updateNavBadges === 'function') updateNavBadges();
-            if (typeof renderCurrentTab === 'function') renderCurrentTab();
-            ieNotify('CSV импортирован: добавлено ' + added + ', обновлено ' + updated + '. Нажмите «Сохранить на сервере».', 'success');
+
+            // API-хелпер прямо здесь (модуль импорта независим)
+            const apiCrud = async (action, payload) => {
+                const res = await fetch(ArchivePaths.api('admin_crud.php'), {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                    },
+                    body: JSON.stringify({ action, payload })
+                });
+                const json = await res.json();
+                if (!res.ok || !json.ok) throw new Error(json.error || 'HTTP ' + res.status);
+                return json.data;
+            };
+
+            (async () => {
+                for (const r of rows.slice(1)) {
+                    const obj = {};
+                    header.forEach((h, i) => { obj[h] = r[i] ?? ''; });
+                    const id = String(obj.id ?? '').trim();
+                    if (id === '') continue;
+                    obj.id = id;
+                    
+                    try {
+                        await apiCrud('save_person', obj);
+                        const existing = persons.find((p) => String(p.id) === id);
+                        if (existing) { Object.assign(existing, obj); updated++; }
+                        else { persons.push(obj); added++; }
+                    } catch (e) {
+                        console.error('CSV row error', obj, e);
+                    }
+                }
+
+                if (typeof rebuildMaps === 'function') rebuildMaps();
+                if (typeof updateNavBadges === 'function') updateNavBadges();
+                if (typeof renderCurrentTab === 'function') renderCurrentTab();
+                ieNotify('CSV импортирован на сервер: добавлено ' + added + ', обновлено ' + updated + '.', 'success');
+            })();
         } catch (e) {
             ieNotify('Ошибка импорта CSV: ' + e.message, 'error');
         }

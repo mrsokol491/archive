@@ -1,4 +1,21 @@
 // js/admin-forms.js
+// Сохранение данных через API (без пакетного сохранения).
+
+async function apiCrud(action, payload) {
+    const res = await fetch(ArchivePaths.api('admin_crud.php'), {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+        },
+        body: JSON.stringify({ action, payload })
+    });
+    const json = await res.json();
+    if (!res.ok || !json.ok) throw new Error(json.error || 'HTTP ' + res.status);
+    return json.data;
+}
+
+// js/admin-forms.js
 // Формы и редактирование данных в админ-панели
 
 // ==================== УТИЛИТЫ ДАТ ====================
@@ -12,6 +29,13 @@ function updateDatePlaceholder(type) {
     const format = formatSelect.value;
     let placeholder = '';
     let example = '';
+
+    const existingRange = document.getElementById(`${type}DateRangeContainer`);
+    if (existingRange) existingRange.remove();
+    
+    dateInput.style.display = 'block';
+    dateInput.readOnly = false;
+    dateInput.value = dateInput.value || ''; // сохраняем старое значение
 
     switch (format) {
         case 'exact':
@@ -27,8 +51,44 @@ function updateDatePlaceholder(type) {
             example = 'Пример: около 1990';
             break;
         case 'range':
-            placeholder = 'между гггг и гггг';
+            placeholder = '';
             example = 'Пример: между 1941 и 1945';
+            dateInput.style.display = 'none';
+            
+            const rangeDiv = document.createElement('div');
+            rangeDiv.id = `${type}DateRangeContainer`;
+            rangeDiv.style.display = 'flex';
+            rangeDiv.style.gap = '8px';
+            rangeDiv.style.alignItems = 'center';
+            rangeDiv.innerHTML = `
+                между <input type="text" id="${type}DateRangeStart" style="width: 80px; padding: 8px; border: 1px solid #ccc; border-radius: 4px;" placeholder="гггг">
+                и <input type="text" id="${type}DateRangeEnd" style="width: 80px; padding: 8px; border: 1px solid #ccc; border-radius: 4px;" placeholder="гггг">
+            `;
+            dateInput.parentNode.insertBefore(rangeDiv, dateInput);
+            
+            if (dateInput.value) {
+                const match = dateInput.value.match(/^между\s+(\d{4})\s+и\s+(\d{4})$/i);
+                if (match) {
+                    document.getElementById(`${type}DateRangeStart`).value = match[1];
+                    document.getElementById(`${type}DateRangeEnd`).value = match[2];
+                } else {
+                    dateInput.value = ''; 
+                }
+            }
+
+            const startInput = document.getElementById(`${type}DateRangeStart`);
+            const endInput = document.getElementById(`${type}DateRangeEnd`);
+            const updateRangeValue = () => {
+                const start = startInput.value.trim();
+                const end = endInput.value.trim();
+                if (start || end) {
+                    dateInput.value = `между ${start} и ${end}`;
+                } else {
+                    dateInput.value = '';
+                }
+            };
+            startInput.addEventListener('input', updateRangeValue);
+            endInput.addEventListener('input', updateRangeValue);
             break;
         case 'month_year':
             placeholder = 'месяц гггг';
@@ -39,22 +99,23 @@ function updateDatePlaceholder(type) {
             example = 'Пример: весна 1990 года';
             break;
         case 'unknown':
-            placeholder = 'неизвестно';
-            example = 'Пример: неизвестно';
+            dateInput.value = 'неизвестно';
+            dateInput.readOnly = true;
+            placeholder = '';
+            example = '';
             break;
         case 'none':
+            dateInput.value = '';
+            dateInput.readOnly = true;
             placeholder = 'оставить пустым';
             example = '';
             break;
     }
 
     dateInput.placeholder = placeholder;
-    if (exampleElement) {
-        exampleElement.textContent = example;
-    }
+    if (exampleElement) exampleElement.textContent = example;
 
-    if (format === 'none') {
-        dateInput.value = '';
+    if (format === 'none' || format === 'unknown') {
         dateInput.required = false;
     } else {
         dateInput.required = true;

@@ -27,13 +27,20 @@ function treeButton(person) {
         'Посмотреть древо от этой персоны</a></div>';
 }
 
-function photoBlock(photos) {
-    if (!photos.length) return '';
-    const items = photos.map((p) => (
+function photoBlock(photos, gedcomUrls) {
+    const urls = Array.isArray(gedcomUrls) ? gedcomUrls : [];
+    const localItems = photos.map((p) => (
         '<a class="gallery-item" href="' + mediaPhoto(p.filename) + '" target="_blank" rel="noopener">' +
         '<img loading="lazy" src="' + mediaPhoto(p.filename) + '" alt="' + esc(p.title || p.filename) + '"></a>'
     )).join('');
-    return '<section class="person-photos"><h2>Фотографии (' + photos.length + ')</h2><div class="thumb-grid">' + items + '</div></section>';
+    const gedcomItems = urls.map((url) => (
+        '<a class="gallery-item gedcom-photo" href="' + esc(url) + '" target="_blank" rel="noopener" title="Фото из GEDCOM (не скачано)">' +
+        '<img loading="lazy" src="' + esc(url) + '" alt="GEDCOM photo"></a>'
+    )).join('');
+    const total = photos.length + urls.length;
+    if (total === 0) return '';
+    return '<section class="person-photos"><h2>Фотографии (' + total + ')</h2>' +
+        '<div class="thumb-grid">' + localItems + gedcomItems + '</div></section>';
 }
 
 function docBlock(docs) {
@@ -51,14 +58,16 @@ function render(person, photos, docs) {
         '<div class="person-head">' +
         (person.main_photo
             ? '<img class="person-main-photo" src="' + mediaPhoto(person.main_photo) + '" alt="' + esc(full) + '">'
-            : '<div class="person-main-photo mono-avatar">👤</div>') +
+            : ((person.gedcom_photo_urls && person.gedcom_photo_urls[0])
+                ? '<img class="person-main-photo gedcom-photo" src="' + esc(person.gedcom_photo_urls[0]) + '" alt="' + esc(full) + '" title="Фото из GEDCOM">'
+                : '<div class="person-main-photo mono-avatar">👤</div>')) +
         '<div><h1>' + esc(full || 'Без имени') + '</h1>' +
         (years ? '<p class="person-years">' + esc(years) + '</p>' : '') +
         (person.birth_place ? '<p class="person-place">Место рождения: ' + esc(person.birth_place) + '</p>' : '') +
         '</div></div>' +
         treeButton(person) +
         (person.biography ? '<section class="person-bio"><h2>Биография</h2><p>' + esc(person.biography) + '</p></section>' : '') +
-        photoBlock(photos) + docBlock(docs),
+        photoBlock(photos, person.gedcom_photo_urls) + docBlock(docs),
         ''
     );
 }

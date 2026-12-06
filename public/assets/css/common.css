@@ -164,3 +164,11 @@ main { flex: 1 0 auto; }
 .person-page main.container,
 .person-page .person-wrap { max-width: none; }
 .person-page .person-wrap { margin: 24px 16px 40px; }
+
+/* P10: фото из GEDCOM (URL, не скачано) — визуальный маркер */
+.person-page .person-main-photo.gedcom-photo,
+.thumb-grid .gedcom-photo img {
+    border: 2px dashed #f2a516;
+    padding: 2px;
+    background: #fffdf8;
+}

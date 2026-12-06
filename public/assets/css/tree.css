@@ -4,11 +4,10 @@ TREE.CSS - РОДОСЛОВНОЕ ДРЕВО
 ============================================ */
 
 /* --- Основной контейнер страницы --- */
-.tree-page {
-  display: flex;
-  flex-direction: column;
-  height: calc(100vh - 80px); /* Вычет высоты хедера */
-  padding-bottom: 0;
+.tree-page { display: flex; flex-direction: column; width: 100%; padding: 16px; box-sizing: border-box; height: calc(100vh - 64px); max-width: none; margin: 0; }
+.tree-visualization {
+  flex: 1 1 auto;
+  min-height: 500px;
 }
 
 /* --- Панель управления древом --- */
@@ -255,9 +254,7 @@ TREE.CSS - РОДОСЛОВНОЕ ДРЕВО
 }
 
 @media (max-width: 480px) {
-  .tree-page {
-    height: calc(100vh - 60px);
-  }
+  .tree-page { display: flex; flex-direction: column; width: 100%; padding: 16px; box-sizing: border-box; height: calc(100vh - 64px); max-width: none; margin: 0; }
   
   .tree-node .node-name {
     font-size: 12px;
@@ -267,3 +264,4 @@ TREE.CSS - РОДОСЛОВНОЕ ДРЕВО
     font-size: 10px;
   }
 }
+.tree-inner { display: flex; flex-direction: column; width: 100%; height: 100%; }

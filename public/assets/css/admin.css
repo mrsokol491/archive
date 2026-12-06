@@ -802,3 +802,28 @@ ADMIN.CSS - ПАНЕЛЬ АДМИНИСТРАТОРА
 /* avatar: классы из admin-ui.js (бывшие инлайн-стили) */
 .admin-avatar{width:50px;height:50px;object-fit:cover;border-radius:50%;margin-right:10px;}
 .admin-avatar-placeholder{display:flex;align-items:center;justify-content:center;background:#e5e7eb;color:#6b7280;font-size:1.5rem;}
+
+/* Автоподбор совпадений: бейджи уверенности и кнопки */
+.conf-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: var(--radius-full, 999px);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: lowercase;
+  line-height: 1.4;
+}
+.conf-badge.conf-high   { background: #dcfce7; color: #166534; }
+.conf-badge.conf-medium { background: #fef3c7; color: #92400e; }
+.conf-badge.conf-low    { background: #f3f4f6; color: #4b5563; }
+.link-row-btn {
+  padding: 5px 12px;
+  border: none;
+  border-radius: 6px;
+  background: var(--primary-600, #24479c);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.link-row-btn:hover { background: var(--primary-700, #16295e); }

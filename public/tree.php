@@ -12,6 +12,7 @@ $pageCss = 'tree.css';
 // Классические скрипты: порядок = выполнение (parser -> renderer -> app)
 $pageJsList = ['GEDCOMParser.js', 'GraphRenderer.js', 'FamilyTreeApp.js'];
 
+$pageMainClass = 'tree-page';
 require_once __DIR__ . '/../src/Support/header.php';
 
 $gedcomContent = '';
@@ -52,7 +53,7 @@ if ($errorMessage === '') {
 }
 ?>
 
-<main class="container tree-page" style="display:flex;flex-direction:column;min-height:calc(100vh - 132px);width:100%;max-width:none;">
+<div class="tree-inner">
     <div class="tree-controls" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#ffffff;padding:12px 16px;border:1px solid #e5e7eb;border-radius:12px;margin-bottom:16px;box-shadow:0 4px 6px -1px rgba(0,0,0,0.1);">
         <div id="tree-actions" style="display:flex;gap:10px;align-items:center;"></div>
         <span id="status" class="status-message" style="margin-left:auto;font-size:0.875rem;color:#6b7280;"><?= htmlspecialchars($errorMessage, ENT_QUOTES, 'UTF-8') ?></span>
@@ -67,7 +68,7 @@ if ($errorMessage === '') {
             </div>
         <?php endif; ?>
     </div>
-</main>
+</div>
 
 <?php if ($errorMessage === ''): ?>
 <script>

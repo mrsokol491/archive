@@ -23,8 +23,8 @@ class GraphRenderer {
         this.movedDist = 0;
         this.suppressClickUntil = 0;
         this.onNodeClick = null;
-        this.nodeWidth = 220;
-        this.nodeHeight = 70;
+        this.nodeWidth = 240;
+        this.nodeHeight = 80;
 
         this.container.style.position = 'relative';
         this.container.style.overflow = 'hidden';
@@ -54,7 +54,7 @@ class GraphRenderer {
 
     recenter() {
         if (this.lastPositions) {
-            this.centerGraph(this.lastPositions, this.nodeWidth || 220, this.nodeHeight || 70);
+            this.centerGraph(this.lastPositions, this.nodeWidth || 240, this.nodeHeight || 80);
         }
     }
 
@@ -120,10 +120,10 @@ class GraphRenderer {
         this.g.innerHTML = '';
         this.resetZoom();
 
-        const nodeWidth = this.nodeWidth || 220;
-        const nodeHeight = this.nodeHeight || 70;
-        const levelHeight = 130;
-        const siblingGap = 40;
+        const nodeWidth = this.nodeWidth || 240;
+        const nodeHeight = this.nodeHeight || 80;
+        const levelHeight = 150;
+        const siblingGap = 44;
 
         const positions = this.calculateLayout(familyData, nodeWidth, nodeHeight, levelHeight, siblingGap);
         this.lastPositions = positions;
@@ -338,10 +338,10 @@ class GraphRenderer {
             textName.setAttribute('text-anchor', 'middle');
             textName.setAttribute('class', 'node-name');
             textName.style.fill = '#1f2937';
-            textName.style.fontSize = '13px';
+            textName.style.fontSize = '15px';
             textName.style.fontWeight = '600';
             const fullName = `${person.lastName || ''} ${person.firstName || ''}`.trim() || 'Неизвестно';
-            textName.textContent = fullName.length > 26 ? fullName.substring(0, 24) + '...' : fullName;
+            textName.textContent = fullName.length > 22 ? fullName.substring(0, 20) + '…' : fullName;
             g.appendChild(textName);
 
             const textDates = document.createElementNS('http://www.w3.org/2000/svg', 'text');
@@ -350,9 +350,9 @@ class GraphRenderer {
             textDates.setAttribute('text-anchor', 'middle');
             textDates.setAttribute('class', 'node-dates');
             textDates.style.fill = '#6b7280';
-            textDates.style.fontSize = '11px';
+            textDates.style.fontSize = '12px';
             const dates = `${person.birthDate || '?'} – ${person.deathDate || 'н.в.'}`;
-            textDates.textContent = dates.length > 26 ? dates.substring(0, 24) + '...' : dates;
+            textDates.textContent = dates.length > 22 ? dates.substring(0, 20) + '…' : dates;
             g.appendChild(textDates);
 
             const textId = document.createElementNS('http://www.w3.org/2000/svg', 'text');
@@ -361,7 +361,7 @@ class GraphRenderer {
             textId.setAttribute('text-anchor', 'middle');
             textId.setAttribute('class', 'node-id');
             textId.style.fill = '#9ca3af';
-            textId.style.fontSize = '9px';
+            textId.style.fontSize = '10px';
             textId.textContent = id.replace(/@/g, '');
             g.appendChild(textId);
 
@@ -395,11 +395,12 @@ class GraphRenderer {
         const containerWidth = this.container.clientWidth || (window.innerWidth - 80);
         const containerHeight = this.container.clientHeight || 480;
 
-        const padding = 24;
+        const padding = 16;
         const scaleX = (containerWidth - padding * 2) / graphWidth;
         const scaleY = (containerHeight - padding * 2) / graphHeight;
 
-        this.scale = Math.min(scaleX, scaleY, 1.4);
+        // Растягиваем древо на всё доступное пространство
+        this.scale = Math.min(scaleX, scaleY, 3.5);
         if (this.scale < 0.2) this.scale = 0.2;
 
         this.panX = (containerWidth - graphWidth * this.scale) / 2 - minX * this.scale;
@@ -425,7 +426,7 @@ class GraphRenderer {
 
     resetZoom() {
         if (this.lastPositions) {
-            this.centerGraph(this.lastPositions, this.nodeWidth || 220, this.nodeHeight || 70);
+            this.centerGraph(this.lastPositions, this.nodeWidth || 240, this.nodeHeight || 80);
         } else {
             this.scale = 1;
             this.panX = 0;
