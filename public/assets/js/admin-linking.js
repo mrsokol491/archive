@@ -1,6 +1,7 @@
 // ==================== js/admin-linking.js ====================
 // Связывание персон GEDCOM <-> SQLite. Источники: api/gedcom_persons.php и api/persons.php.
-// Персист: api/link_person.php (POST, CSRF). persons.json не используется.
+// Персист: api/link_person.php (POST, CSRF). Источник истины: SQLite.
+// UX: поле ввода с живыми подсказками + уменьшенный список + фильтры связанных.
 
 let gedcomPeopleCache = [];
 let jsonPeopleCache = [];
@@ -70,7 +71,47 @@ function normalizePerson(row) {
     return { id, fullName: fullName || 'Без имени', gedcom };
 }
 
-// Синхронизируем глобал persons, чтобы остальные вкладки админки видели связь сразу
+function linkedXrefSet() {
+    const set = new Set();
+    jsonPeopleCache.forEach((p) => { if (p.gedcom) set.add(p.gedcom); });
+    return set;
+}
+
+function filterState() {
+    const hide = document.getElementById('filter-hide-linked');
+    const only = document.getElementById('filter-only-linked');
+    return { hideLinked: !!(hide && hide.checked), onlyLinked: !!(only && only.checked) };
+}
+
+function visibleGedcom() {
+    const f = filterState();
+    const linked = linkedXrefSet();
+    return gedcomPeopleCache.filter((p) => {
+        const isLinked = linked.has(p.id);
+        if (f.onlyLinked) return isLinked;
+        if (f.hideLinked) return !isLinked;
+        return true;
+    });
+}
+
+function visibleJson() {
+    const f = filterState();
+    return jsonPeopleCache.filter((p) => {
+        if (f.onlyLinked) return !!p.gedcom;
+        if (f.hideLinked) return !p.gedcom;
+        return true;
+    });
+}
+
+function labelGedcom(p) {
+    const linked = linkedXrefSet().has(p.id);
+    return p.name + ' (' + p.id + ')' + (linked ? ' [связан]' : '');
+}
+
+function labelJson(p) {
+    return p.fullName + ' (ID: ' + p.id + ')' + (p.gedcom ? ' [Связано: ' + p.gedcom + ']' : '');
+}
+
 function syncGlobalPerson(legacyId, gedcomId) {
     if (typeof persons === 'undefined' || !Array.isArray(persons)) return;
     const p = persons.find((x) => String(x.id ?? '') === legacyId || String(x.legacy_id ?? '') === legacyId);
@@ -84,81 +125,124 @@ function syncGlobalPerson(legacyId, gedcomId) {
     }
 }
 
-async function initLinkingTab() {
-    const selectGedcom = document.getElementById('select-gedcom');
-    const selectJson = document.getElementById('select-json');
+// ---------- Списки и комбобоксы ----------
 
-    if (!selectGedcom || !selectJson) {
-        console.error('Элементы управления связыванием не найдены в DOM');
-        return;
-    }
-
-    selectGedcom.innerHTML = '<option>Загрузка GEDCOM...</option>';
-    selectJson.innerHTML = '<option>Загрузка архива...</option>';
-    document.getElementById('gedcom-preview').textContent = '...';
-    document.getElementById('json-preview').textContent = '...';
-    document.getElementById('linked-list').innerHTML = '<li>Загрузка...</li>';
-    updateLinkingButtons();
-
-    try {
-        await loadGedcomData();
-        await loadJsonData();
-        renderLinkedPairsList();
-    } catch (error) {
-        console.error('Ошибка инициализации связывания:', error);
-        selectGedcom.innerHTML = '<option>Ошибка загрузки GEDCOM</option>';
-        selectJson.innerHTML = '<option>Ошибка загрузки архива</option>';
-        document.getElementById('linked-list').innerHTML = '<li style="color:red">Ошибка: ' + esc(error.message) + '</li>';
-    }
-}
-
-async function loadGedcomData() {
-    const select = document.getElementById('select-gedcom');
-    const data = await getJson(apiUrl('gedcom_persons.php'));
-    gedcomPeopleCache = (data.persons || []).map((p) => ({
-        id: String(p.id || ''),
-        name: String(p.name || [p.surname, p.given].filter(Boolean).join(' ') || 'Без имени'),
-        birth: String(p.birth || ''),
-        death: String(p.death || '')
-    })).filter((p) => p.id !== '');
-    gedcomPeopleCache.sort((a, b) => a.name.localeCompare(b.name, 'ru'));
-    populateSelect(select, gedcomPeopleCache, 'gedcom');
-}
-
-async function loadJsonData() {
-    const select = document.getElementById('select-json');
-    const data = await getJson(apiUrl('persons.php?limit=500'));
-    jsonPeopleCache = (data.persons || []).map(normalizePerson).filter((p) => p.id !== '');
-    jsonPeopleCache.sort((a, b) => a.fullName.localeCompare(b.fullName, 'ru'));
-    populateSelect(select, jsonPeopleCache, 'json');
-}
-
-function populateSelect(selectElement, data, type) {
-    selectElement.innerHTML = '<option value="">-- Выберите персону --</option>';
-
-    data.forEach((p) => {
+function populateSelect(side) {
+    const select = document.getElementById('select-' + side);
+    if (!select) return;
+    const items = side === 'gedcom' ? visibleGedcom() : visibleJson();
+    const prev = select.value;
+    select.innerHTML = '<option value="">-- Выберите персону --</option>';
+    items.forEach((p) => {
         const option = document.createElement('option');
         option.value = p.id;
-        let label = '';
-
-        if (type === 'gedcom') {
-            label = p.name + ' (' + p.id + ')';
-        } else {
-            label = p.fullName + ' (ID: ' + p.id + ')';
-            if (p.gedcom) {
-                label += ' [Связано: ' + p.gedcom + ']';
-                option.style.fontWeight = 'bold';
-                option.style.color = '#2e7d32';
-                option.style.backgroundColor = '#e8f5e9';
-            }
+        option.textContent = side === 'gedcom' ? labelGedcom(p) : labelJson(p);
+        if (side === 'json' && p.gedcom) {
+            option.style.fontWeight = 'bold';
+            option.style.color = '#2e7d32';
+            option.style.backgroundColor = '#e8f5e9';
         }
-
-        option.textContent = label;
-        selectElement.appendChild(option);
+        select.appendChild(option);
     });
-
-    selectElement.onchange = () => handleSelectionChange(type);
+    if (items.some((p) => p.id === prev)) {
+        select.value = prev;
+    } else {
+        select.value = '';
+        const input = document.getElementById('input-' + side);
+        if (input) input.value = '';
+    }
+    select.onchange = () => {
+        const item = findItem(side, select.value);
+        const input = document.getElementById('input-' + side);
+        if (input && item) input.value = side === 'gedcom' ? labelGedcom(item) : labelJson(item);
+        hideSuggestions(side);
+        handleSelectionChange(side);
+    };
+    updateCounts();
 }
+
+function findItem(side, id) {
+    const cache = side === 'gedcom' ? gedcomPeopleCache : jsonPeopleCache;
+    return cache.find((p) => p.id === id) || null;
+}
+
+function updateCounts() {
+    const el = document.getElementById('linking-counts');
+    if (!el) return;
+    el.textContent = 'Древо: ' + visibleGedcom().length + ' из ' + gedcomPeopleCache.length +
+        ' | Архив: ' + visibleJson().length + ' из ' + jsonPeopleCache.length;
+}
+
+function hideSuggestions(side) {
+    const list = document.getElementById('sugg-' + side);
+    if (list) list.style.display = 'none';
+}
+
+function renderSuggestions(side, query) {
+    const list = document.getElementById('sugg-' + side);
+    if (!list) return;
+    const q = query.trim().toLowerCase();
+    const items = (side === 'gedcom' ? visibleGedcom() : visibleJson()).filter((p) => {
+        if (q === '') return true;
+        const hay = side === 'gedcom'
+            ? (p.name + ' ' + p.id).toLowerCase()
+            : (p.fullName + ' ' + p.id + ' ' + p.gedcom).toLowerCase();
+        return hay.includes(q);
+    }).slice(0, 8);
+
+    list.innerHTML = '';
+    if (items.length === 0) {
+        list.style.display = 'none';
+        return;
+    }
+    items.forEach((p) => {
+        const li = document.createElement('li');
+        li.style.padding = '7px 10px';
+        li.style.cursor = 'pointer';
+        li.style.fontSize = '0.9rem';
+        li.style.borderBottom = '1px solid #f0f0f0';
+        const linked = side === 'json' ? !!p.gedcom : linkedXrefSet().has(p.id);
+        li.innerHTML = esc(side === 'gedcom' ? labelGedcom(p) : labelJson(p)) +
+            (linked ? ' <span style="color:#2e7d32;">✓</span>' : '');
+        li.addEventListener('mouseenter', () => { li.style.background = '#eff6ff'; });
+        li.addEventListener('mouseleave', () => { li.style.background = '#ffffff'; });
+        li.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            setSideSelection(side, p);
+        });
+        list.appendChild(li);
+    });
+    list.style.display = 'block';
+}
+
+function setSideSelection(side, item) {
+    const select = document.getElementById('select-' + side);
+    const input = document.getElementById('input-' + side);
+    if (select) select.value = item.id;
+    if (input) input.value = side === 'gedcom' ? labelGedcom(item) : labelJson(item);
+    hideSuggestions(side);
+    handleSelectionChange(side);
+}
+
+function wireCombobox(side) {
+    const input = document.getElementById('input-' + side);
+    if (!input || input.dataset.wired === '1') return;
+    input.dataset.wired = '1';
+    input.addEventListener('input', () => renderSuggestions(side, input.value));
+    input.addEventListener('focus', () => renderSuggestions(side, input.value));
+    input.addEventListener('blur', () => setTimeout(() => hideSuggestions(side), 150));
+    input.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') hideSuggestions(side);
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            const list = document.getElementById('sugg-' + side);
+            const first = list && list.style.display !== 'none' ? list.querySelector('li') : null;
+            if (first) first.dispatchEvent(new MouseEvent('mousedown'));
+        }
+    });
+}
+
+// ---------- Выбор и кнопки ----------
 
 function handleSelectionChange(type) {
     const selGedcomId = document.getElementById('select-gedcom').value;
@@ -192,6 +276,7 @@ function updateLinkingButtons() {
     const selJsonId = document.getElementById('select-json').value;
     const btnLink = document.getElementById('btn-link');
     const btnUnlink = document.getElementById('btn-unlink');
+    if (!btnLink || !btnUnlink) return;
 
     if (!selGedcomId || !selJsonId) {
         btnLink.disabled = true;
@@ -227,13 +312,62 @@ function updateLinkingButtons() {
     }
 }
 
+// ---------- Загрузка и персист ----------
+
+async function loadGedcomData() {
+    const data = await getJson(apiUrl('gedcom_persons.php'));
+    gedcomPeopleCache = (data.persons || []).map((p) => ({
+        id: String(p.id || ''),
+        name: String(p.name || [p.surname, p.given].filter(Boolean).join(' ') || 'Без имени'),
+        birth: String(p.birth || ''),
+        death: String(p.death || '')
+    })).filter((p) => p.id !== '');
+    gedcomPeopleCache.sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+}
+
+async function loadJsonData() {
+    const data = await getJson(apiUrl('persons.php?limit=500'));
+    jsonPeopleCache = (data.persons || []).map(normalizePerson).filter((p) => p.id !== '');
+    jsonPeopleCache.sort((a, b) => a.fullName.localeCompare(b.fullName, 'ru'));
+}
+
+async function initLinkingTab() {
+    const selectGedcom = document.getElementById('select-gedcom');
+    const selectJson = document.getElementById('select-json');
+    if (!selectGedcom || !selectJson) return;
+
+    selectGedcom.innerHTML = '<option>Загрузка GEDCOM...</option>';
+    selectJson.innerHTML = '<option>Загрузка архива...</option>';
+    document.getElementById('gedcom-preview').textContent = '...';
+    document.getElementById('json-preview').textContent = '...';
+    document.getElementById('linked-list').innerHTML = '<li>Загрузка...</li>';
+    updateLinkingButtons();
+
+    try {
+        await loadGedcomData();
+        await loadJsonData();
+        wireCombobox('gedcom');
+        wireCombobox('json');
+        populateSelect('gedcom');
+        populateSelect('json');
+        renderLinkedPairsList();
+    } catch (error) {
+        console.error('Ошибка инициализации связывания:', error);
+        selectGedcom.innerHTML = '<option>Ошибка загрузки GEDCOM</option>';
+        selectJson.innerHTML = '<option>Ошибка загрузки архива</option>';
+        document.getElementById('linked-list').innerHTML = '<li style="color:red">Ошибка: ' + esc(error.message) + '</li>';
+    }
+}
+
 async function refreshKeepingSelection(keepJsonId) {
     await loadGedcomData();
     await loadJsonData();
+    populateSelect('gedcom');
+    populateSelect('json');
     renderLinkedPairsList();
     if (keepJsonId) {
-        document.getElementById('select-json').value = keepJsonId;
-        handleSelectionChange('json');
+        const item = jsonPeopleCache.find((p) => p.id === keepJsonId);
+        if (item) setSideSelection('json', item);
     }
     updateLinkingButtons();
 }
@@ -242,47 +376,6 @@ async function applyLink(legacyId, gedcomId) {
     await postJson(apiUrl('link_person.php'), { legacy_id: legacyId, gedcom_id: gedcomId });
     syncGlobalPerson(legacyId, gedcomId || '');
 }
-
-document.addEventListener('DOMContentLoaded', () => {
-    const btnLink = document.getElementById('btn-link');
-    const btnUnlink = document.getElementById('btn-unlink');
-
-    if (btnLink) {
-        btnLink.addEventListener('click', async () => {
-            const gedcomId = document.getElementById('select-gedcom').value;
-            const jsonId = document.getElementById('select-json').value;
-            if (!gedcomId || !jsonId) return;
-
-            btnLink.disabled = true;
-            try {
-                await applyLink(jsonId, gedcomId);
-                notify('Связано: ' + gedcomId + ' ↔ ID ' + jsonId + '. Сохранено в SQLite.', 'success');
-                await refreshKeepingSelection(jsonId);
-            } catch (e) {
-                notify('Ошибка связывания: ' + e.message, 'error');
-                updateLinkingButtons();
-            }
-        });
-    }
-
-    if (btnUnlink) {
-        btnUnlink.addEventListener('click', async () => {
-            const jsonId = document.getElementById('select-json').value;
-            if (!jsonId) return;
-            if (!confirm('Разорвать связь? Фото и документы останутся в архиве, но перестанут подтягиваться в карточку из древа.')) return;
-
-            btnUnlink.disabled = true;
-            try {
-                await applyLink(jsonId, null);
-                notify('Связь разорвана.', 'success');
-                await refreshKeepingSelection(jsonId);
-            } catch (e) {
-                notify('Ошибка разрыва: ' + e.message, 'error');
-                updateLinkingButtons();
-            }
-        });
-    }
-});
 
 function renderLinkedPairsList() {
     const listContainer = document.getElementById('linked-list');
@@ -336,3 +429,63 @@ window.quickUnlink = async function (jsonId) {
 };
 
 window.initLinkingTab = initLinkingTab;
+
+document.addEventListener('DOMContentLoaded', () => {
+    const btnLink = document.getElementById('btn-link');
+    const btnUnlink = document.getElementById('btn-unlink');
+
+    if (btnLink) {
+        btnLink.addEventListener('click', async () => {
+            const gedcomId = document.getElementById('select-gedcom').value;
+            const jsonId = document.getElementById('select-json').value;
+            if (!gedcomId || !jsonId) return;
+
+            btnLink.disabled = true;
+            try {
+                await applyLink(jsonId, gedcomId);
+                notify('Связано: ' + gedcomId + ' ↔ ID ' + jsonId + '. Сохранено в SQLite.', 'success');
+                await refreshKeepingSelection(jsonId);
+            } catch (e) {
+                notify('Ошибка связывания: ' + e.message, 'error');
+                updateLinkingButtons();
+            }
+        });
+    }
+
+    if (btnUnlink) {
+        btnUnlink.addEventListener('click', async () => {
+            const jsonId = document.getElementById('select-json').value;
+            if (!jsonId) return;
+            if (!confirm('Разорвать связь? Фото и документы останутся в архиве, но перестанут подтягиваться в карточку из древа.')) return;
+
+            btnUnlink.disabled = true;
+            try {
+                await applyLink(jsonId, null);
+                notify('Связь разорвана.', 'success');
+                await refreshKeepingSelection(jsonId);
+            } catch (e) {
+                notify('Ошибка разрыва: ' + e.message, 'error');
+                updateLinkingButtons();
+            }
+        });
+    }
+
+    const hideLinked = document.getElementById('filter-hide-linked');
+    const onlyLinked = document.getElementById('filter-only-linked');
+    if (hideLinked && onlyLinked) {
+        hideLinked.addEventListener('change', () => {
+            if (hideLinked.checked) onlyLinked.checked = false;
+            populateSelect('gedcom');
+            populateSelect('json');
+        });
+        onlyLinked.addEventListener('change', () => {
+            if (onlyLinked.checked) hideLinked.checked = false;
+            populateSelect('gedcom');
+            populateSelect('json');
+        });
+    }
+
+    if (document.getElementById('select-gedcom')) {
+        initLinkingTab();
+    }
+});

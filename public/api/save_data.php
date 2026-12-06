@@ -65,9 +65,11 @@ try {
         if (is_array($m)) { $dr->upsert((string) $f, $m, $m['people'] ?? []); $nd++; }
     }
     $pdo->commit();
-    $dir = DATA_DIR . '/backups';
-    if (!is_dir($dir)) { @mkdir($dir, 0755, true); }
-    @file_put_contents($dir . '/persons-' . date('Ymd-His') . '.json', $raw, LOCK_EX);
+    try {
+            (new \App\Kit\BackupManager())->createBackup();
+        } catch (Throwable $be) {
+            logSecurity('save_data backup skipped: ' . $be->getMessage());
+        }
     logSecurity("save_data OK: persons=$n, photos=$np, docs=$nd");
     echo json_encode(['ok' => true, 'data' => ['saved' => true, 'persons' => $n, 'photos' => $np, 'documents' => $nd]], JSON_UNESCAPED_UNICODE);
 } catch (Throwable $e) {

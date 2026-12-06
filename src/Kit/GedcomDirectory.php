@@ -17,7 +17,22 @@ class GedcomDirectory
     ];
 
     /**
-     * @return array<int, array{id:string,name:string,surname:string,given:string,birth:string,death:string,sex:string}>
+     * Стабильный отпечаток персоны: не зависит от XREF/нумерации в файле.
+     */
+    public static function fingerprint(array $p): string
+    {
+        $parts = [
+            mb_strtolower(trim((string)($p['surname'] ?? ''))),
+            mb_strtolower(trim((string)($p['given'] ?? ''))),
+            strtoupper(trim((string)($p['sex'] ?? ''))),
+            trim((string)($p['birth'] ?? '')),
+            trim((string)($p['death'] ?? '')),
+        ];
+        return sha1(implode('|', $parts));
+    }
+
+    /**
+     * @return array<int, array{id:string,name:string,surname:string,given:string,birth:string,death:string,sex:string,fp:string}>
      */
     public static function listFromFile(string $path): array
     {
@@ -49,6 +64,7 @@ class GedcomDirectory
 
             if ($level === 0) {
                 if ($current !== null) {
+                    $current['fp'] = self::fingerprint($current);
                     $people[] = $current;
                     $current = null;
                 }
@@ -103,6 +119,7 @@ class GedcomDirectory
             }
         }
         if ($current !== null) {
+            $current['fp'] = self::fingerprint($current);
             $people[] = $current;
         }
         fclose($handle);
@@ -111,18 +128,24 @@ class GedcomDirectory
         return $people;
     }
 
-    public static function exists(string $path, string $xref): bool
+    public static function findByXref(string $path, string $xref): ?array
     {
         $bare = trim($xref, '@');
         if ($bare === '') {
-            return false;
+            return null;
         }
+        $target = '@' . $bare . '@';
         foreach (self::listFromFile($path) as $p) {
-            if (trim($p['id'], '@') === $bare) {
-                return true;
+            if ($p['id'] === $target) {
+                return $p;
             }
         }
-        return false;
+        return null;
+    }
+
+    public static function exists(string $path, string $xref): bool
+    {
+        return self::findByXref($path, $xref) !== null;
     }
 
     private static function normalizeDate(string $raw): string

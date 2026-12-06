@@ -1,6 +1,6 @@
 // js/FamilyTreeApp.js
 // Основное приложение для визуализации родословного древа.
-// Оптимизировано для работы с данными, предварительно загруженными через PHP.
+// Клик по узлу строит древо от этой персоны; переход на карточку — кнопкой «Открыть карточку».
 
 class FamilyTreeApp {
     constructor() {
@@ -9,22 +9,66 @@ class FamilyTreeApp {
         this.input = document.getElementById('personId');
         this.loadBtn = document.getElementById('loadBtn');
         this.status = document.getElementById('status');
+        this.centerId = null;
+
+        // Кнопка перехода на карточку текущей (центральной) персоны
+        this.openCardBtn = document.createElement('button');
+        this.openCardBtn.id = 'openCardBtn';
+        this.openCardBtn.textContent = '📄 Открыть карточку персоны';
+        this.openCardBtn.disabled = true;
+        this.openCardBtn.style.background = '#2563eb';
+        this.openCardBtn.style.color = '#ffffff';
+        this.openCardBtn.style.border = 'none';
+        this.openCardBtn.style.borderRadius = '8px';
+        this.openCardBtn.style.padding = '9px 18px';
+        this.openCardBtn.style.fontWeight = '600';
+        this.openCardBtn.style.cursor = 'pointer';
+        this.openCardBtn.style.marginLeft = '10px';
+        if (this.loadBtn && this.loadBtn.parentNode) {
+            this.loadBtn.parentNode.insertBefore(this.openCardBtn, this.loadBtn.nextSibling);
+        }
+        this.openCardBtn.addEventListener('click', () => this.openCenterCard());
+
+        // Клик по узлу: перестраиваем древо от выбранной персоны
+        this.renderer.onNodeClick = (id) => {
+            if (this.input) {
+                this.input.value = id.replace(/@/g, '');
+            }
+            this.loadFamily(id);
+        };
+    }
+
+    openCenterCard() {
+        if (!this.centerId) return;
+        const cleanId = this.centerId.replace(/@/g, '');
+        const base = (document.querySelector('meta[name="app-base"]')?.content || '').replace(/\/$/, '');
+        window.location.href = `${base}/person.php?id=${encodeURIComponent(cleanId)}`;
+    }
+
+    // Подмена девичьих фамилий на текущие из БД (для связанных персон)
+    applyNameOverrides() {
+        const overrides = window.PRELOADED_NAME_OVERRIDES || {};
+        Object.keys(overrides).forEach((xref) => {
+            const person = this.parser.people.get(xref);
+            const ov = overrides[xref];
+            if (!person || !ov) return;
+            if (ov.lastName) person.surname = ov.lastName;
+            const given = [ov.firstName, ov.middleName].filter(Boolean).join(' ');
+            if (given !== '') person.givenName = given;
+            person.name = [ov.lastName, ov.firstName, ov.middleName].filter(Boolean).join(' ') || person.name;
+        });
     }
 
     async init() {
         try {
             this.setStatus('Инициализация древа...');
-            
+
             let gedcomContent = '';
 
-            // 🚀 PHP ОПТИМИЗАЦИЯ: Используем данные, переданные от PHP, если они есть
             if (window.PRELOADED_GEDCOM_CONTENT) {
-                console.log('Используем GEDCOM-данные, переданные от PHP (без fetch)');
                 gedcomContent = window.PRELOADED_GEDCOM_CONTENT;
             } else {
-                // Fallback: загрузка через fetch, если страница открыта без PHP-обертки
-                console.log('PHP-данные не найдены, загружаем GEDCOM через fetch...');
-                const response = await fetch('/Doc/GEDCOM/family.ged'); // Обновленный абсолютный путь
+                const response = await fetch('/Doc/GEDCOM/family.ged');
                 if (!response.ok) {
                     throw new Error(`HTTP ${response.status}: Не удалось загрузить файл древа`);
                 }
@@ -37,19 +81,18 @@ class FamilyTreeApp {
 
             this.setStatus('Парсинг данных GEDCOM...');
             this.parser.parse(gedcomContent);
+            this.applyNameOverrides();
 
             if (this.parser.people.size === 0) {
                 throw new Error('В файле GEDCOM не найдено ни одной персоны');
             }
 
-            // Определяем начальную персону для отображения
             let initialId = window.PRELOADED_START_ID || null;
 
             if (initialId) {
-                // Нормализуем ID (добавляем @, если их нет)
                 if (!initialId.startsWith('@')) initialId = `@${initialId}@`;
                 else if (!initialId.endsWith('@')) initialId = `${initialId.slice(0, -1)}@`;
-                
+
                 if (!this.parser.people.has(initialId)) {
                     console.warn(`Персона ${initialId} не найдена в древе, используем первую доступную.`);
                     initialId = this.parser.people.keys().next().value;
@@ -58,7 +101,6 @@ class FamilyTreeApp {
                 initialId = this.parser.people.keys().next().value;
             }
 
-            // Устанавливаем значение в поле ввода (без символов @)
             if (this.input) {
                 this.input.value = initialId.replace(/@/g, '');
             }
@@ -66,7 +108,6 @@ class FamilyTreeApp {
             this.setStatus('Готово к работе');
             this.loadFamily(initialId);
 
-            // Привязка событий
             if (this.loadBtn) {
                 this.loadBtn.addEventListener('click', () => this.onLoadClick());
             }
@@ -84,14 +125,13 @@ class FamilyTreeApp {
 
     onLoadClick() {
         if (!this.input) return;
-        
+
         let id = this.input.value.trim();
         if (!id) {
             this.setStatus('Введите ID персоны', 'error');
             return;
         }
 
-        // Нормализуем ID
         if (!id.startsWith('@')) id = `@${id}@`;
         else if (!id.endsWith('@')) id = `${id.slice(0, -1)}@`;
 
@@ -100,15 +140,17 @@ class FamilyTreeApp {
             return;
         }
 
-        this.setStatus('Построение графа...');
         this.loadFamily(id);
     }
 
     loadFamily(personId) {
         try {
             const familyData = this.parser.extractFamily(personId);
+            this.centerId = personId;
+            this.openCardBtn.disabled = false;
+            this.openCardBtn.title = 'Открыть карточку персоны ' + personId.replace(/@/g, '');
             this.renderer.render(familyData, personId);
-            this.setStatus(`Отображено древо для: ${personId}`, 'success');
+            this.setStatus(`Отображено древо для: ${personId}. Клик по узлу перестроит древо от него.`, 'success');
         } catch (error) {
             this.setStatus('Ошибка построения графа: ' + error.message, 'error');
             console.error(error);
@@ -119,8 +161,10 @@ class FamilyTreeApp {
         if (!this.status) return;
         this.status.textContent = message;
         this.status.className = 'status-message';
-        if (type === 'error') this.status.classList.add('error');
-        if (type === 'success') this.status.classList.add('success');
+        this.status.style.marginLeft = 'auto';
+        this.status.style.fontSize = '0.875rem';
+        this.status.style.color = type === 'error' ? '#dc2626' : (type === 'success' ? '#16a34a' : '#6b7280');
+        this.status.style.fontWeight = type === 'info' ? '400' : '600';
     }
 }
 
@@ -132,14 +176,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const statusEl = document.getElementById('status');
         if (statusEl) {
             statusEl.textContent = 'Ошибка: не загружены модули парсера или рендерера.';
-            statusEl.classList.add('error');
+            statusEl.style.color = '#dc2626';
         }
         return;
     }
 
     const app = new FamilyTreeApp();
     app.init();
-    
+
     // Делаем экземпляр доступным глобально для отладки
     window.familyTreeApp = app;
 });

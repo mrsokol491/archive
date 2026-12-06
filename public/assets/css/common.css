@@ -125,7 +125,7 @@ main { flex: 1 0 auto; }
 /* P8-фикс: приглушённая заглушка (тон палитры, не выбивается) */
 .mono-avatar { background: linear-gradient(140deg, #d8dfe9, #c2ccdd); color: #6b7a94; }
 .person-page .person-card .person-main-photo.mono-avatar { background: linear-gradient(140deg, #d8dfe9, #c2ccdd); color: #6b7a94; }
-.home-page .family-photo-container .mono-avatar { background: linear-gradient(140deg, #d8dfe9, #c2ccdd); color: #6b7a94; }/* P8: алиасы legacy-переменных админки → токены дизайн-системы */
+.home-page .family-photo-container .mono-avatar { background: linear-gradient(140deg, #d8dfe9, #c2ccdd); color: #6b7a94; }/* P8: алиасы legacy-переменных админки токены дизайн-системы */
 .admin-page {
     --gray-50: #fafaf8; --gray-100: #f0ede6; --gray-200: #e4d9c3; --gray-300: #c9bfa8;
     --gray-500: #7a809c; --gray-700: #4d5570; --gray-800: #1d2440;

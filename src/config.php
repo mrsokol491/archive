@@ -54,7 +54,6 @@ define('BASE_DIR', dirname(__DIR__));
 function absPath(string $p): string { return str_starts_with($p, '/') ? $p : BASE_DIR . '/' . $p; }
 define('DATA_DIR', absPath(env('DATA_DIR', BASE_DIR . '/data')));
 define('DOC_DIR', absPath(env('DOC_DIR', BASE_DIR . '/Doc')));
-define('PERSONS_JSON', absPath(env('PERSONS_JSON', DATA_DIR . '/persons.json')));
 define('GEDCOM_FILE', absPath(env('GEDCOM_FILE', DOC_DIR . '/GEDCOM/family.ged')));
 define('LOG_DIR', BASE_DIR . '/data/logs');
 define('SECURITY_LOG', absPath(env('SECURITY_LOG_PATH', LOG_DIR . '/security.log')));

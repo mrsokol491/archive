@@ -16,7 +16,6 @@ require_once __DIR__ . '/../src/Support/header.php';
         <input type="search" id="searchInput" class="input" placeholder="Фамилия, имя, место рождения…" aria-label="Поиск по архиву">
         <button type="submit" class="btn btn-primary">Найти</button>
     </form>
-    <p class="search-info">Поиск по фамилии, имени, отчеству, месту рождения и биографии. «/» — фокус на поиск, Esc — сброс.</p>
 </section>
 
 <section class="results-block" aria-live="polite">
@@ -32,6 +31,7 @@ require_once __DIR__ . '/../src/Support/header.php';
     <h2 id="statsTitle">Статистика архива</h2>
     <div class="stats-grid">
         <div class="stat-item"><div class="stat-number" data-stat="persons">0</div><div class="stat-label">Персон в архиве</div></div>
+        <div class="stat-item"><div class="stat-number" data-stat="tree">0</div><div class="stat-label">Персон в древе</div></div>
         <div class="stat-item"><div class="stat-number" data-stat="photos">0</div><div class="stat-label">Фотографий</div></div>
         <div class="stat-item"><div class="stat-number" data-stat="documents">0</div><div class="stat-label">Документов</div></div>
     </div>

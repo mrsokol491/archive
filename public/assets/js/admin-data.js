@@ -16,7 +16,7 @@ async function loadData() {
         }
 
         // Fallback: загрузка через fetch, если страница открыта без PHP-обертки
-        console.log('PHP-данные не найдены, загружаем persons.json через fetch...');
+        console.log('PHP-данные не найдены, загружаем архив через API...');
         const response = await fetch(ArchivePaths.api('persons.php?limit=500'), {
             headers: { 'Cache-Control': 'no-cache' }
         });

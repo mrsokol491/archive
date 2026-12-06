@@ -6,6 +6,7 @@ require_once __DIR__ . '/../../src/bootstrap.php';
 
 use App\Config;
 use App\Kit\GedcomCard;
+use App\Kit\GedcomDirectory;
 use App\Repository\PersonRepository;
 use App\Repository\PhotoRepository;
 use App\Repository\DocumentRepository;
@@ -26,38 +27,58 @@ try {
 
     $personRepo = new PersonRepository();
 
-    // Порядок резолва: legacy_id (поиск/галерея) -> числовой PK -> GEDCOM XREF (древо)
+    // Порядок резолва: legacy_id (поиск/галерея) -> числовой PK -> XREF через fingerprint (древо)
     $person = $personRepo->findByLegacyId($raw);
+    $source = 'json';
+
     if ($person === null && ctype_digit($raw)) {
         $person = $personRepo->findById((int)$raw);
     }
-    if ($person === null) {
-        $person = $personRepo->findByGedcomId($raw);
+
+    // XREF в любом написании: I436, @I436@ (не цифровое — иначе это PK/legacy)
+    if ($person === null && !ctype_digit($raw) && preg_match('/^@?[A-Za-z0-9_]+@?$/', $raw)) {
+        $record = GedcomDirectory::findByXref($gedPath, $raw);
+        if ($record !== null) {
+            $person = $personRepo->findByFp($record['fp']);
+            $source = $person !== null ? 'link' : 'gedcom';
+        }
     }
 
-    if ($person !== null) {
-        $person['source'] = !empty($person['gedcom_id']) ? 'link' : 'json';
+    if ($person === null && $source === 'gedcom') {
+        // Персоны нет в БД: карточка из GEDCOM-источника (только чтение)
+        $person = GedcomCard::fromFile($gedPath, $raw);
+        if (is_array($person)) { $person['gedcom_xref'] = '@' . trim($raw, '@') . '@'; }
+    }
 
-        // Объединение: пустые поля БД дополняем данными из GEDCOM (БД всегда приоритетнее)
-        if (!empty($person['gedcom_id'])) {
-            $gc = GedcomCard::fromFile($gedPath, (string)$person['gedcom_id']);
-            if ($gc !== null) {
-                foreach (['birth_date', 'death_date', 'birth_place', 'middle_name'] as $field) {
-                    $dbValue = trim((string)($person[$field] ?? ''));
-                    $gedValue = trim((string)($gc[$field] ?? ''));
-                    if ($dbValue === '' && $gedValue !== '') {
-                        $person[$field] = $gedValue;
-                    }
-                }
-                $dbGender = (string)($person['gender'] ?? '');
-                if (($dbGender === '' || $dbGender === 'unknown') && !empty($gc['gender'])) {
-                    $person['gender'] = $gc['gender'];
+    if ($person !== null && $source === 'link') {
+        $person['source'] = 'link';
+
+        // Объединение: пустые поля БД дополняем датами из GEDCOM (БД всегда приоритетнее)
+        $record = GedcomDirectory::findByXref($gedPath, (string)($person['gedcom_id'] ?? ''));
+        if ($record === null && !empty($person['gedcom_fp'])) {
+            foreach (GedcomDirectory::listFromFile($gedPath) as $candidate) {
+                if ($candidate['fp'] === $person['gedcom_fp']) {
+                    $record = $candidate;
+                    break;
                 }
             }
         }
-    } else {
-        // Персоны нет в БД: карточка из GEDCOM-источника (только чтение)
-        $person = GedcomCard::fromFile($gedPath, $raw);
+        if ($record !== null) {
+            foreach (['birth' => 'birth_date', 'death' => 'death_date'] as $gedField => $dbField) {
+                $dbValue = trim((string)($person[$dbField] ?? ''));
+                $gedValue = trim((string)($record[$gedField] ?? ''));
+                if ($dbValue === '' && $gedValue !== '') {
+                    $person[$dbField] = $gedValue;
+                }
+            }
+            $dbGender = (string)($person['gender'] ?? '');
+            if (($dbGender === '' || $dbGender === 'unknown') && !empty($record['sex'])) {
+                $person['gender'] = $record['sex'] === 'M' ? 'male' : ($record['sex'] === 'F' ? 'female' : 'unknown');
+            }
+        }
+        $person['gedcom_xref'] = is_array($record ?? null) ? (string)$record['id'] : (string)($person['gedcom_id'] ?? '');
+    } elseif ($person !== null) {
+        $person['source'] = $source === 'gedcom' ? 'gedcom' : 'json';
     }
 
     if (!$person) {
@@ -66,10 +87,16 @@ try {
         exit;
     }
 
-    // Фото/документы есть только у персон из БД (числовой PK)
-    $id = ctype_digit((string)($person['id'] ?? '')) ? (int)$person['id'] : 0;
+    // Фото/документы: числовой PK из БД
+    $id = isset($person['id']) && ctype_digit((string)$person['id']) ? (int)$person['id'] : 0;
     $photos = $id > 0 ? (new PhotoRepository())->findByPersonId($id) : [];
     $documents = $id > 0 ? (new DocumentRepository())->findByPersonId($id) : [];
+
+    // Аватарка: если основной нет — берём первое отмеченное фото (пока пользователь не задал основную в админке)
+    if ($id > 0 && trim((string)($person['main_photo'] ?? '')) === '' && $photos !== []) {
+        $person['main_photo'] = (string)$photos[0]['filename'];
+        $person['avatar_source'] = 'photo_fallback';
+    }
 
     echo json_encode([
         'ok' => true,

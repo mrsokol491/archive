@@ -36,12 +36,12 @@ function card(p, i) {
     el.style.animationDelay = (Math.min(i, 8) * 60) + 'ms';
     const photo = document.createElement('div');
     photo.className = 'family-photo-container';
-    if (p.main_photo) {
+    if ((p.avatar||p.main_photo)) {
         const img = document.createElement('img');
         img.className = 'family-photo';
         img.loading = 'lazy';
         img.alt = name;
-        img.src = mediaPhoto(p.main_photo);
+        img.src = mediaPhoto((p.avatar||p.main_photo));
         img.addEventListener('error', () => img.remove());
         photo.appendChild(img);
     } else {

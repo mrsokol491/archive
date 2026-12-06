@@ -2,6 +2,32 @@
 // Отвечает за парсинг текста GEDCOM в структурированные данные для отрисовки графа.
 
 class GEDCOMParser {
+    static MONTHS = {
+        JAN: 1, FEB: 2, MAR: 3, APR: 4, MAY: 5, JUN: 6,
+        JUL: 7, AUG: 8, SEP: 9, OCT: 10, NOV: 11, DEC: 12
+    };
+
+    // GEDCOM-дата -> дд.мм.гггг (понятный формат для карточек древа)
+    normalizeDate(raw) {
+        let value = String(raw || '').replace(/@#D[^@]*@/g, '').trim();
+        if (value === '') return '';
+        const parts = value.split(/\s+/);
+        let day = '', month = '', year = '';
+        parts.forEach((part) => {
+            const up = part.toUpperCase();
+            if (GEDCOMParser.MONTHS[up]) {
+                month = String(GEDCOMParser.MONTHS[up]).padStart(2, '0');
+            } else if (/^\d{4}$/.test(part)) {
+                year = part;
+            } else if (/^\d{1,2}$/.test(part)) {
+                day = part.padStart(2, '0');
+            }
+        });
+        if (year === '') return value;
+        if (month === '') return year;
+        if (day === '') return month + '.' + year;
+        return day + '.' + month + '.' + year;
+    }
     constructor() {
         this.people = new Map();      // id -> объект человека
         this.families = new Map();    // id -> объект семьи
@@ -114,7 +140,7 @@ class GEDCOMParser {
                         break;
                     case 'DATE':
                         // Очистка от маркеров календарей (например, @#DJULIAN@)
-                        let cleanDate = value.replace(/@#DJULIAN@/g, '').trim();
+                        let cleanDate = this.normalizeDate(value);
 
                         if (expectingBirthDate) {
                             currentPerson.birth = cleanDate;

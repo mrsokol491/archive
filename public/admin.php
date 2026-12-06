@@ -15,7 +15,7 @@ $pageJsList = [
     'admin-linking.js',
     'admin-import-export.js',
     'admin-main.js',
-    'admin-save.js', // ES-модуль: saveDataToServer() → POST /api/save_data.php (CSRF из meta)
+    'admin-save.js', // ES-модуль: saveDataToServer() POST /api/save_data.php (CSRF из meta)
 ];
 $pageCss = 'admin.css';
 require_once __DIR__ . '/../src/Support/header.php';
@@ -30,7 +30,7 @@ $docsCount = count($data['documentsMetadata']);
 <main class="container">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
         <h1>🛠️ Админ-панель архива</h1>
-        <a href="index.php" class="btn-back">← К архиву</a>
+        <a href="index.php" class="btn-back">К архиву</a>
     </div>
 
     <nav class="admin-nav">
@@ -66,9 +66,9 @@ $docsCount = count($data['documentsMetadata']);
             <div class="loading">Загрузка персон...</div>
         </div>
         <div class="pagination">
-            <button id="prev-persons" class="page-button">← Предыдущий</button>
+            <button id="prev-persons" class="page-button">Предыдущий</button>
             <span id="page-info-persons" class="page-info">Показано: 0 из 0</span>
-            <button id="next-persons" class="page-button">Следующий →</button>
+            <button id="next-persons" class="page-button">Следующий</button>
         </div>
     </section>
 
@@ -89,9 +89,9 @@ $docsCount = count($data['documentsMetadata']);
             <div class="loading">Загрузка фотографий...</div>
         </div>
         <div class="pagination">
-            <button id="prev-photos" class="page-button">← Предыдущий</button>
+            <button id="prev-photos" class="page-button">Предыдущий</button>
             <span id="page-info-photos" class="page-info">Показано: 0 из 0</span>
-            <button id="next-photos" class="page-button">Следующий →</button>
+            <button id="next-photos" class="page-button">Следующий</button>
         </div>
     </section>
 
@@ -114,37 +114,44 @@ $docsCount = count($data['documentsMetadata']);
             <div class="loading">Загрузка документов...</div>
         </div>
         <div class="pagination">
-            <button id="prev-documents" class="page-button">← Предыдущий</button>
+            <button id="prev-documents" class="page-button">Предыдущий</button>
             <span id="page-info-documents" class="page-info">Показано: 0 из 0</span>
-            <button id="next-documents" class="page-button">Следующий →</button>
+            <button id="next-documents" class="page-button">Следующий</button>
         </div>
     </section>
 
     <!-- Раздел: Связывание -->
     <section id="tab-linking" class="admin-section tab-content">
-        <h2>🔗 Связывание персон (GEDCOM ↔ JSON)</h2>
+        <h2>🔗 Связывание персон (GEDCOM ↔ SQLite)</h2>
         <p>Свяжите записи из родословного древа с записями архива для автоматической подгрузки фото и документов.</p>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px;">
+        <div style="margin:12px 0;display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:#ffffff;border:1px solid #e5e7eb;border-radius:8px;padding:10px 14px;">
+            <label style="display:flex;gap:6px;align-items:center;cursor:pointer;"><input type="checkbox" id="filter-hide-linked" style="width:auto;"> Скрыть уже связанных</label>
+            <label style="display:flex;gap:6px;align-items:center;cursor:pointer;"><input type="checkbox" id="filter-only-linked" style="width:auto;"> Только связанные</label>
+            <span id="linking-counts" style="margin-left:auto;font-size:0.85rem;color:#6b7280;"></span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:12px;">
             <div>
                 <label>Из GEDCOM (Древо):</label>
-                <select id="select-gedcom" class="form-select" style="width: 100%; height: 200px;"></select>
-                <div id="gedcom-preview" style="margin-top: 10px; font-style: italic; color: #666;">Выберите персону...</div>
+                <input type="text" id="input-gedcom" placeholder="Начните вводить имя или ID..." autocomplete="off" style="width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;margin:6px 0;">
+                <ul id="sugg-gedcom" style="display:none;list-style:none;margin:0;padding:0;border:1px solid #d1d5db;border-radius:6px;background:#ffffff;max-height:180px;overflow-y:auto;position:relative;z-index:5;"></ul>
+                <select id="select-gedcom" class="form-select" style="width:100%;height:120px;margin-top:6px;"></select>
+                <div id="gedcom-preview" style="margin-top:8px;font-style:italic;color:#666;">Выберите персону...</div>
             </div>
             <div>
-                <label>Из JSON (Архив):</label>
-                <select id="select-json" class="form-select" style="width: 100%; height: 200px;"></select>
-                <div id="json-preview" style="margin-top: 10px; font-style: italic; color: #666;">Выберите персону...</div>
+                <label>Из архива (SQLite):</label>
+                <input type="text" id="input-json" placeholder="Начните вводить ФИО или ID..." autocomplete="off" style="width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;margin:6px 0;">
+                <ul id="sugg-json" style="display:none;list-style:none;margin:0;padding:0;border:1px solid #d1d5db;border-radius:6px;background:#ffffff;max-height:180px;overflow-y:auto;position:relative;z-index:5;"></ul>
+                <select id="select-json" class="form-select" style="width:100%;height:120px;margin-top:6px;"></select>
+                <div id="json-preview" style="margin-top:8px;font-style:italic;color:#666;">Выберите персону...</div>
             </div>
         </div>
-        <div style="margin-top: 20px; display: flex; gap: 10px;">
-            <button id="btn-link" class="filter-button" disabled>⬅️ СВЯЗАТЬ ➡️</button>
-            <button id="btn-unlink" class="reset-button" style="display: none; background: #e74c3c; color: white;">❌ Разорвать связь</button>
+        <div style="margin-top:16px;display:flex;gap:10px;">
+            <button id="btn-link" class="filter-button" disabled>СВЯЗАТЬ</button>
+            <button id="btn-unlink" class="reset-button" style="display:none;background:#e74c3c;color:white;">❌ Разорвать связь</button>
         </div>
-        <div style="margin-top: 30px;">
+        <div style="margin-top:24px;">
             <h3>Уже связанные пары:</h3>
-            <ul id="linked-list" style="list-style: none; padding: 0; max-height: 300px; overflow-y: auto; background: #f8f9fa; padding: 15px; border-radius: 8px;">
-                <li>Загрузка списка связей...</li>
-            </ul>
+            <ul id="linked-list" style="list-style:none;padding:15px;max-height:300px;overflow-y:auto;background:#f8f9fa;border-radius:8px;"></ul>
         </div>
     </section>
 
@@ -302,29 +309,20 @@ $docsCount = count($data['documentsMetadata']);
         <h2>📥 Импорт / 📤 Экспорт данных</h2>
         <div class="import-export-actions">
             <div class="import-export-button">
-                <h3>📊 Экспорт персон</h3>
-                <p>Скачать список всех персон в CSV для редактирования в Excel.</p>
+                <h3>📊 Экспорт персон (CSV)</h3>
+                <p>Скачать список персон из SQLite в CSV для редактирования в Excel.</p>
                 <button class="filter-button" onclick="exportPersonsToCSV()">Скачать CSV</button>
             </div>
             <div class="import-export-button">
-                <h3>📥 Импорт персон</h3>
-                <p>Загрузить персон из CSV файла.</p>
+                <h3>📥 Импорт персон (CSV)</h3>
+                <p>Загрузить персон из CSV в текущую сессию админки, затем сохранить на сервере.</p>
                 <input type="file" id="csvImportFile" accept=".csv" style="display: none;" onchange="handleCSVImport(event)">
-                <button class="filter-button" onclick="document.getElementById('csvImportFile').click()">Загрузить</button>
+                <button class="filter-button" onclick="document.getElementById('csvImportFile').click()">Загрузить CSV</button>
             </div>
-            
-            <!-- НОВАЯ КНОПКА: Сохранение на сервер -->
             <div class="import-export-button" style="border-color: #27ae60; background: #f0fdf4;">
                 <h3>💾 Сохранить все изменения на сервере</h3>
-                <p>Перезаписывает файл data/persons.json напрямую. Требует прав на запись.</p>
+                <p>Записывает изменения в SQLite (data/archive.sqlite) и создаёт бэкап через VACUUM INTO.</p>
                 <button class="filter-button" style="background: #27ae60;" onclick="saveDataToServer()">Сохранить на сервере</button>
-            </div>
-
-            <div class="import-export-button" style="border-color: #e74c3c;">
-                <h3>⚠️ Восстановление из бэкапа</h3>
-                <p>Загрузите файл резервной копии (.json) для восстановления данных.</p>
-                <input type="file" id="restoreFile" accept=".json" style="display: none;" onchange="handleRestoreFile(event)">
-                <button class="filter-button" style="background: #e74c3c;" onclick="document.getElementById('restoreFile').click()">Восстановить данные</button>
             </div>
         </div>
     </section>

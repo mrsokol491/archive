@@ -60,7 +60,7 @@ if (!isset($_SESSION['admin_logged_in']) || $_SESSION['admin_logged_in'] !== tru
                 <button type="submit">Войти</button>
             </form>
             <p style="text-align: center; margin-top: 20px;">
-                <a href="<?= \App\Support\Url::to('/') ?>" style="color: #7f8c8d; text-decoration: none;">← Вернуться к архиву</a>
+                <a href="<?= \App\Support\Url::to('/') ?>" style="color: #7f8c8d; text-decoration: none;">Вернуться к архиву</a>
             </p>
         </div>
     </body>

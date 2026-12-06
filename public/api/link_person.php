@@ -48,9 +48,10 @@ if ($legacyId === '') {
 }
 
 $gedcomId = null;
+$gedcomFp = null;
 if (array_key_exists('gedcom_id', $data) && $data['gedcom_id'] !== null && $data['gedcom_id'] !== '') {
     $candidate = trim((string)$data['gedcom_id']);
-    if (!preg_match('/^@?[A-Za-z0-9_]+@$/', $candidate) && !preg_match('/^[A-Za-z0-9_]+$/', $candidate)) {
+    if (!preg_match('/^@?[A-Za-z0-9_]+@?$/', $candidate)) {
         $fail(400, 'Invalid gedcom_id format', 'INVALID_GEDCOM_ID');
     }
     $gedcomId = '@' . trim($candidate, '@') . '@';
@@ -61,8 +62,12 @@ try {
     $ged = (string) Config::get('GEDCOM_FILE', 'Doc/GEDCOM/family.ged');
     $gedPath = str_starts_with($ged, '/') ? $ged : $root . '/' . $ged;
 
-    if ($gedcomId !== null && !GedcomDirectory::exists($gedPath, $gedcomId)) {
-        $fail(400, 'GEDCOM person not found: ' . $gedcomId, 'GEDCOM_NOT_FOUND');
+    if ($gedcomId !== null) {
+        $record = GedcomDirectory::findByXref($gedPath, $gedcomId);
+        if ($record === null) {
+            $fail(400, 'GEDCOM person not found: ' . $gedcomId, 'GEDCOM_NOT_FOUND');
+        }
+        $gedcomFp = $record['fp'];
     }
 
     $repo = new PersonRepository();
@@ -73,9 +78,9 @@ try {
 
     $pdo = Database::getInstance();
 
-    if ($gedcomId !== null) {
-        $stmt = $pdo->prepare('SELECT legacy_id FROM persons WHERE gedcom_id = :g AND legacy_id <> :l LIMIT 1');
-        $stmt->execute([':g' => $gedcomId, ':l' => $legacyId]);
+    if ($gedcomFp !== null) {
+        $stmt = $pdo->prepare('SELECT legacy_id FROM persons WHERE gedcom_fp = :fp AND legacy_id <> :l LIMIT 1');
+        $stmt->execute([':fp' => $gedcomFp, ':l' => $legacyId]);
         $owner = $stmt->fetch(PDO::FETCH_ASSOC);
         if ($owner) {
             $fail(409, 'GEDCOM already linked to ID ' . $owner['legacy_id'], 'LINK_CONFLICT');
@@ -83,17 +88,18 @@ try {
     }
 
     $pdo->beginTransaction();
-    $stmt = $pdo->prepare('UPDATE persons SET gedcom_id = :g, updated_at = CURRENT_TIMESTAMP WHERE legacy_id = :l');
-    $stmt->execute([':g' => $gedcomId, ':l' => $legacyId]);
+    $stmt = $pdo->prepare('UPDATE persons SET gedcom_id = :x, gedcom_fp = :fp, updated_at = CURRENT_TIMESTAMP WHERE legacy_id = :l');
+    $stmt->execute([':x' => $gedcomId, ':fp' => $gedcomFp, ':l' => $legacyId]);
     $pdo->commit();
 
-    logSecurity('link_person OK: legacy=' . $legacyId . ' gedcom=' . var_export($gedcomId, true));
+    logSecurity('link_person OK: legacy=' . $legacyId . ' gedcom=' . var_export($gedcomId, true) . ' fp=' . var_export($gedcomFp, true));
 
     echo json_encode([
         'ok' => true,
         'data' => [
             'legacy_id' => $legacyId,
             'gedcom_id' => $gedcomId,
+            'gedcom_fp' => $gedcomFp,
         ],
     ], JSON_UNESCAPED_UNICODE);
 } catch (Throwable $e) {

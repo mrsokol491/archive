@@ -28,10 +28,11 @@ class PersonRepository
 
     private function selectWithCounts(): string
     {
-        return 'SELECT p.id, p.legacy_id, p.last_name, p.first_name, p.middle_name, p.birth_date, p.birth_place, p.death_date, p.gender, p.main_photo, p.gedcom_id,
+        return "SELECT p.id, p.legacy_id, p.last_name, p.first_name, p.middle_name, p.birth_date, p.birth_place, p.death_date, p.gender, p.main_photo, p.gedcom_id, p.gedcom_fp,
                 (SELECT COUNT(*) FROM person_photo pp WHERE pp.person_id = p.id) AS photo_count,
-                (SELECT COUNT(*) FROM person_document pd WHERE pd.person_id = p.id) AS document_count
-                FROM persons p';
+                (SELECT COUNT(*) FROM person_document pd WHERE pd.person_id = p.id) AS document_count,
+                COALESCE(NULLIF(p.main_photo, ''), (SELECT ph.filename FROM person_photo ppj JOIN photos ph ON ph.id = ppj.photo_id WHERE ppj.person_id = p.id ORDER BY ppj.photo_id LIMIT 1)) AS avatar
+                FROM persons p";
     }
 
     public function findPage(int $offset, int $limit, bool $random = false): array
@@ -92,6 +93,17 @@ class PersonRepository
             }
         }
         return null;
+    }
+
+    public function findByFp(string $fp): ?array
+    {
+        $fp = trim($fp);
+        if ($fp === '') {
+            return null;
+        }
+        $stmt = $this->pdo->prepare('SELECT * FROM persons WHERE gedcom_fp = :fp LIMIT 1');
+        $stmt->execute([':fp' => $fp]);
+        return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
     }
 
     public function upsert(array $person): int

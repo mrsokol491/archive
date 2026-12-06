@@ -17,6 +17,16 @@ function fail(msg, retry) {
     document.getElementById('personRetry').addEventListener('click', retry);
 }
 
+function treeButton(person) {
+    const xref = String(person.gedcom_xref || person.gedcom_id || '').trim();
+    if (xref === '') return '';
+    const clean = xref.replace(/@/g, '');
+    return '<div style="margin:14px 0;">' +
+        '<a href="' + BASE_PATH + '/tree.php?start=' + encodeURIComponent(clean) + '"' +
+        ' style="display:inline-block;background:#2563eb;color:#ffffff;border-radius:8px;padding:9px 18px;font-weight:600;text-decoration:none;">' +
+        'Посмотреть древо от этой персоны</a></div>';
+}
+
 function photoBlock(photos) {
     if (!photos.length) return '';
     const items = photos.map((p) => (
@@ -46,6 +56,7 @@ function render(person, photos, docs) {
         (years ? '<p class="person-years">' + esc(years) + '</p>' : '') +
         (person.birth_place ? '<p class="person-place">Место рождения: ' + esc(person.birth_place) + '</p>' : '') +
         '</div></div>' +
+        treeButton(person) +
         (person.biography ? '<section class="person-bio"><h2>Биография</h2><p>' + esc(person.biography) + '</p></section>' : '') +
         photoBlock(photos) + docBlock(docs),
         ''
