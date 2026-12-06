@@ -13,6 +13,7 @@ $pageJsList = [
     'admin-ui.js',
     'admin-forms.js',
     'admin-linking.js',
+    'admin-suggest.js',
     'admin-import-export.js',
     'admin-main.js',
     'admin-save.js', // ES-модуль: saveDataToServer() POST /api/save_data.php (CSRF из meta)
@@ -134,14 +135,14 @@ $docsCount = count($data['documentsMetadata']);
                 <label>Из GEDCOM (Древо):</label>
                 <input type="text" id="input-gedcom" placeholder="Начните вводить имя или ID..." autocomplete="off" style="width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;margin:6px 0;">
                 <ul id="sugg-gedcom" style="display:none;list-style:none;margin:0;padding:0;border:1px solid #d1d5db;border-radius:6px;background:#ffffff;max-height:180px;overflow-y:auto;position:relative;z-index:5;"></ul>
-                <select id="select-gedcom" class="form-select" style="width:100%;height:120px;margin-top:6px;"></select>
+                <select id="select-gedcom" class="form-select" style="width:100%;height:96px;margin-top:6px;"></select>
                 <div id="gedcom-preview" style="margin-top:8px;font-style:italic;color:#666;">Выберите персону...</div>
             </div>
             <div>
                 <label>Из архива (SQLite):</label>
                 <input type="text" id="input-json" placeholder="Начните вводить ФИО или ID..." autocomplete="off" style="width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;margin:6px 0;">
                 <ul id="sugg-json" style="display:none;list-style:none;margin:0;padding:0;border:1px solid #d1d5db;border-radius:6px;background:#ffffff;max-height:180px;overflow-y:auto;position:relative;z-index:5;"></ul>
-                <select id="select-json" class="form-select" style="width:100%;height:120px;margin-top:6px;"></select>
+                <select id="select-json" class="form-select" style="width:100%;height:96px;margin-top:6px;"></select>
                 <div id="json-preview" style="margin-top:8px;font-style:italic;color:#666;">Выберите персону...</div>
             </div>
         </div>
@@ -152,6 +153,12 @@ $docsCount = count($data['documentsMetadata']);
         <div style="margin-top:24px;">
             <h3>Уже связанные пары:</h3>
             <ul id="linked-list" style="list-style:none;padding:15px;max-height:300px;overflow-y:auto;background:#f8f9fa;border-radius:8px;"></ul>
+        <div style="margin-top:24px;">
+            <h3>Автоподбор совпадений (GEDCOM и архив)</h3>
+            <p style="color:#6b7280;font-size:0.9rem;">Сервер сравнивает несвязанных персон по фамилии, имени, отчеству и датам. Каждая пара применяется только после вашего подтверждения.</p>
+            <button id="btn-suggest" class="filter-button">Предложить совпадения</button>
+            <ul id="suggest-list" style="list-style:none;padding:15px;margin-top:12px;max-height:320px;overflow-y:auto;background:#f8f9fa;border-radius:8px;"></ul>
+        </div>
         </div>
     </section>
 

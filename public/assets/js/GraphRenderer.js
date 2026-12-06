@@ -29,7 +29,8 @@ class GraphRenderer {
         this.container.style.position = 'relative';
         this.container.style.overflow = 'hidden';
         this.container.style.width = '100%';
-        this.container.style.height = 'calc(100vh - 250px)';
+        this.container.style.flex = '1 1 auto';
+        this.container.style.height = 'auto';
         this.container.style.minHeight = '420px';
         this.container.style.background = '#f9fafb';
         this.container.style.border = '1px solid #e5e7eb';
@@ -394,11 +395,11 @@ class GraphRenderer {
         const containerWidth = this.container.clientWidth || (window.innerWidth - 80);
         const containerHeight = this.container.clientHeight || 480;
 
-        const padding = 40;
+        const padding = 24;
         const scaleX = (containerWidth - padding * 2) / graphWidth;
         const scaleY = (containerHeight - padding * 2) / graphHeight;
 
-        this.scale = Math.min(scaleX, scaleY, 1);
+        this.scale = Math.min(scaleX, scaleY, 1.4);
         if (this.scale < 0.2) this.scale = 0.2;
 
         this.panX = (containerWidth - graphWidth * this.scale) / 2 - minX * this.scale;
