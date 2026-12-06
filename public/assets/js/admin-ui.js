@@ -98,7 +98,14 @@ function renderPersonsList() {
         
         let matchesSex = true;
         if (currentFilters.persons.sex) {
-            matchesSex = (p.sex || '').toLowerCase() === currentFilters.persons.sex.toLowerCase();
+            const target = currentFilters.persons.sex.toLowerCase();
+            const pSex = (p.sex || '').toLowerCase();
+            const pGender = (p.gender || '').toLowerCase();
+            const effective = pSex || (
+                (pGender === 'male' || pGender === 'м' || pGender === 'мужской') ? 'мужской' :
+                (pGender === 'female' || pGender === 'ж' || pGender === 'женский') ? 'женский' : ''
+            );
+            matchesSex = effective === target;
         }
         
         let matchesStatus = true;

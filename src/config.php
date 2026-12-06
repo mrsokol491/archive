@@ -100,7 +100,7 @@ function getArchiveData(): array
     $persons = [];
     foreach ($pdo->query('SELECT * FROM persons ORDER BY id') as $r) {
         $persons[] = [
-            'id' => (string) ($r['legacy_id'] ?? $r['id']),
+            'id' => (string) (!empty($r['legacy_id']) ? $r['legacy_id'] : $r['id']),
             'lastName' => (string) ($r['last_name'] ?? ''),
             'firstName' => (string) ($r['first_name'] ?? ''),
             'middleName' => (string) ($r['middle_name'] ?? ''),

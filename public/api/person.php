@@ -98,6 +98,33 @@ try {
         $person['avatar_source'] = 'photo_fallback';
     }
 
+    // Обратная совместимость: если основной аватар задан, но этого фото нет в списке — добавляем его
+    if ($id > 0) {
+        $mainPhotoName = trim((string)($person['main_photo'] ?? ''));
+        if ($mainPhotoName !== '') {
+            $already = false;
+            foreach ($photos as $ph) {
+                if ((string)($ph['filename'] ?? '') === $mainPhotoName) { $already = true; break; }
+            }
+            if (!$already) {
+                $avatarRow = null;
+                try {
+                    $pdo = \App\Database::getInstance();
+                    $stmt = $pdo->prepare('SELECT id, filename, title, description FROM photos WHERE filename = :f LIMIT 1');
+                    $stmt->execute([':f' => $mainPhotoName]);
+                    $avatarRow = $stmt->fetch(\PDO::FETCH_ASSOC) ?: null;
+                } catch (\Throwable $e) {
+                    $avatarRow = null;
+                }
+                if ($avatarRow === null) {
+                    $avatarRow = ['id' => 0, 'filename' => $mainPhotoName, 'title' => null, 'description' => null];
+                }
+                $avatarRow['is_avatar'] = true;
+                array_unshift($photos, $avatarRow);
+            }
+        }
+    }
+
     echo json_encode([
         'ok' => true,
         'data' => [

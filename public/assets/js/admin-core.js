@@ -32,6 +32,8 @@ let editingDocumentFilename = null;
 // Карты для быстрого доступа
 let photosMap = new Map();
 let documentsMap = new Map();
+let personsMap = new Map();
+let personsMap = new Map();
 
 /**
  * Перестраивает карты photosMap и documentsMap из метаданных
@@ -39,6 +41,10 @@ let documentsMap = new Map();
 function rebuildMaps() {
     photosMap.clear();
     documentsMap.clear();
+    personsMap.clear();
+    (Array.isArray(persons) ? persons : []).forEach(function(p){ if (p && p.id !== undefined && p.id !== null) personsMap.set(String(p.id), p); });
+    personsMap.clear();
+    (Array.isArray(persons) ? persons : []).forEach(function(p){ if (p && p.id !== undefined && p.id !== null) personsMap.set(String(p.id), p); });
     
     Object.entries(photosMetadata).forEach(([filename, personIds]) => {
         photosMap.set(filename, personIds);
@@ -324,3 +330,18 @@ if (!document.getElementById('admin-core-anim')) {
     `;
     document.head.appendChild(style);
 }
+
+// ==================== СОВМЕСТИМОСТЬ: легаси-алиасы ====================
+// admin-forms.js / admin-main.js вызывают эти имена после CRUD —
+// раньше они отсутствовали, из-за чего всё падало в try-блоке.
+function updateNavCounters() { updateNavBadges(); }
+function updatePersonsList() { if (typeof renderPersonsList === 'function') renderPersonsList(); }
+function updatePersonsLists() { updatePersonsList(); }
+function updatePhotosList() { if (typeof renderPhotosList === 'function') renderPhotosList(); }
+function updateDocumentsList() { if (typeof renderDocumentsList === 'function') renderDocumentsList(); }
+
+window.updateNavCounters   = updateNavCounters;
+window.updatePersonsList   = updatePersonsList;
+window.updatePersonsLists  = updatePersonsLists;
+window.updatePhotosList    = updatePhotosList;
+window.updateDocumentsList = updateDocumentsList;

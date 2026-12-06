@@ -144,7 +144,8 @@ async function savePerson() {
                 editingPersonId = null;
             }
         } else {
-            const newId = persons.length > 0 ? Math.max(...persons.map(p => parseInt(p.id))) + 1 : 1;
+            const numericIds = persons.map(p => parseInt(p.id)).filter(n => !isNaN(n));
+            const newId = numericIds.length > 0 ? Math.max(...numericIds) + 1 : 1;
             const newPerson = {
                 id: newId,
                 lastName,

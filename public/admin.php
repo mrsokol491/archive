@@ -135,14 +135,14 @@ $docsCount = count($data['documentsMetadata']);
                 <label>Из GEDCOM (Древо):</label>
                 <input type="text" id="input-gedcom" placeholder="Начните вводить имя или ID..." autocomplete="off" style="width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;margin:6px 0;">
                 <ul id="sugg-gedcom" style="display:none;list-style:none;margin:0;padding:0;border:1px solid #d1d5db;border-radius:6px;background:#ffffff;max-height:180px;overflow-y:auto;position:relative;z-index:5;"></ul>
-                <select id="select-gedcom" class="form-select" style="width:100%;height:96px;margin-top:6px;"></select>
+                <select id="select-gedcom" class="form-select" style="width:100%;margin-top:6px;"></select>
                 <div id="gedcom-preview" style="margin-top:8px;font-style:italic;color:#666;">Выберите персону...</div>
             </div>
             <div>
                 <label>Из архива (SQLite):</label>
                 <input type="text" id="input-json" placeholder="Начните вводить ФИО или ID..." autocomplete="off" style="width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;margin:6px 0;">
                 <ul id="sugg-json" style="display:none;list-style:none;margin:0;padding:0;border:1px solid #d1d5db;border-radius:6px;background:#ffffff;max-height:180px;overflow-y:auto;position:relative;z-index:5;"></ul>
-                <select id="select-json" class="form-select" style="width:100%;height:96px;margin-top:6px;"></select>
+                <select id="select-json" class="form-select" style="width:100%;margin-top:6px;"></select>
                 <div id="json-preview" style="margin-top:8px;font-style:italic;color:#666;">Выберите персону...</div>
             </div>
         </div>

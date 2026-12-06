@@ -47,10 +47,40 @@ class PersonRepository
 
     public function search(string $q): array
     {
-        $term = '%' . str_replace(['%','_'], ['\%','\_'], $q) . '%';
-        $stmt = $this->pdo->prepare($this->selectWithCounts() . " WHERE p.last_name LIKE :t ESCAPE '\' OR p.first_name LIKE :t ESCAPE '\' OR p.middle_name LIKE :t ESCAPE '\' OR p.birth_place LIKE :t ESCAPE '\' OR p.biography LIKE :t ESCAPE '\' ORDER BY p.last_name, p.first_name LIMIT 50");
-        $stmt->execute([':t' => $term]);
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $needle = mb_strtolower(trim($q), 'UTF-8');
+        if ($needle === '') {
+            return [];
+        }
+
+        // SQLite LIKE / LOWER / COLLATE NOCASE нечувствительны к регистру ТОЛЬКО для ASCII.
+        // Для кириллицы «соколюк» не находит «Соколюк». Поэтому фильтруем в PHP.
+        // На объёмах семейного архива это дешевле, чем миграция схемы с search_key.
+        $sql = "SELECT p.id, p.legacy_id, p.last_name, p.first_name, p.middle_name, p.birth_date, p.birth_place, p.death_date, p.gender, p.main_photo, p.gedcom_id, p.gedcom_fp, p.biography,
+                (SELECT COUNT(*) FROM person_photo pp WHERE pp.person_id = p.id) AS photo_count,
+                (SELECT COUNT(*) FROM person_document pd WHERE pd.person_id = p.id) AS document_count,
+                COALESCE(NULLIF(p.main_photo, ''), (SELECT ph.filename FROM person_photo ppj JOIN photos ph ON ph.id = ppj.photo_id WHERE ppj.person_id = p.id ORDER BY ppj.photo_id LIMIT 1)) AS avatar
+                FROM persons p ORDER BY p.last_name, p.first_name";
+        $rows = $this->pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+
+        $results = [];
+        foreach ($rows as $row) {
+            $haystack = mb_strtolower(
+                ($row['last_name']  ?? '') . ' ' .
+                ($row['first_name'] ?? '') . ' ' .
+                ($row['middle_name']?? '') . ' ' .
+                ($row['birth_place']?? '') . ' ' .
+                ($row['biography']  ?? ''),
+                'UTF-8'
+            );
+            if (mb_strpos($haystack, $needle) !== false) {
+                unset($row['biography']);
+                $results[] = $row;
+                if (count($results) >= 50) {
+                    break;
+                }
+            }
+        }
+        return $results;
     }
 
     public function findAll(int $offset = 0, int $limit = 100): array
