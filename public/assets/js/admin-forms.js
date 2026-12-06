@@ -266,7 +266,6 @@ async function savePhoto() {
         return;
     }
 
-    // Валидация имени файла
     const validation = validateFilename(photoFilename);
     if (!validation.valid) {
         showMessage(`Ошибка: ${validation.message}`, 'error');
@@ -274,7 +273,7 @@ async function savePhoto() {
     }
 
     const selectedPersonCheckboxes = document.querySelectorAll('#photoPersonsList input[type="checkbox"]:checked');
-    const selectedPersonIds = Array.from(selectedPersonCheckboxes).map(cb => parseInt(cb.value));
+    const selectedPersonIds = Array.from(selectedPersonCheckboxes).map(cb => String(cb.value));
 
     if (selectedPersonIds.length === 0) {
         showMessage('Выберите хотя бы одну персону на фото', 'error');
@@ -282,6 +281,10 @@ async function savePhoto() {
     }
 
     try {
+        // 1. Отправляем на сервер
+        await apiCrud('save_photo', { filename: photoFilename, people: selectedPersonIds });
+
+        // 2. Обновляем локальное состояние
         if (editingPhotoFilename) {
             if (editingPhotoFilename !== photoFilename) {
                 delete photosMetadata[editingPhotoFilename];
@@ -293,7 +296,7 @@ async function savePhoto() {
             editingPhotoFilename = null;
         } else {
             if (photosMetadata[photoFilename]) {
-                showMessage('Фото с таким именем уже существует. Используйте другое имя или отредактируйте существующее.', 'error');
+                showMessage('Фото с таким именем уже существует...', 'error');
                 return;
             }
             photosMetadata[photoFilename] = selectedPersonIds;
@@ -348,7 +351,7 @@ async function saveDocument() {
     }
 
     const selectedPersonCheckboxes = document.querySelectorAll('#documentPersonsList input[type="checkbox"]:checked');
-    const selectedPersonIds = Array.from(selectedPersonCheckboxes).map(cb => parseInt(cb.value));
+    const selectedPersonIds = Array.from(selectedPersonCheckboxes).map(cb => String(cb.value));
 
     if (selectedPersonIds.length === 0) {
         showMessage('Выберите хотя бы одну персону', 'error');
@@ -358,12 +361,16 @@ async function saveDocument() {
     const documentData = {
         title: documentTitle,
         type: documentType,
-        date: document.getElementById('documentDate').value.trim() || null,
-        description: document.getElementById('documentDescription').value.trim() || null,
+        date: document.getElementById('documentDate').value.trim() || '',
+        description: document.getElementById('documentDescription').value.trim() || '',
         people: selectedPersonIds
     };
 
     try {
+        // 1. Отправляем на сервер
+        await apiCrud('save_document', { filename: documentFilename, meta: documentData, people: selectedPersonIds });
+
+        // 2. Обновляем локальное состояние
         if (editingDocumentFilename) {
             if (editingDocumentFilename !== documentFilename) {
                 delete documentsMetadata[editingDocumentFilename];

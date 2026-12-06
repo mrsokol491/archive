@@ -2,7 +2,7 @@
 /Doc/GEDCOM/*
 !/Doc/GEDCOM/.gitkeep
 
-/migrations/
+migrations/
 
 # === Runtime-данные: содержимое игнорируем, структуру храним ===
 /data/*

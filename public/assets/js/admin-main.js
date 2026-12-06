@@ -179,65 +179,32 @@ window.editPerson = editPerson;
 window.editPhoto = editPhoto;
 window.editDocument = editDocument;
 
+
+
 // ==================== СКАНЕР ПАПОК ====================
 window.scanUnindexedFiles = async function() {
     try {
-        const res = await fetch(ArchivePaths.api('scan_unindexed.php')); // Фикс пути
+        const res = await fetch(ArchivePaths.api('scan_unindexed.php'));
         if (!res.ok) throw new Error('HTTP ' + res.status);
         
         const json = await res.json();
         if (!json.ok) throw new Error(json.error || 'Ошибка сервера');
         
-        const p = json.data.photos.length;
-        const d = json.data.documents.length;
+        const p = json.data.photos_added;
+        const d = json.data.docs_added;
         
         if (p === 0 && d === 0) {
-            alert('Неиндексированных файлов не найдено.');
+            showMessage('Новых файлов не найдено. Все уже в базе.', 'info');
             return;
         }
         
-        let html = '<h3 style="margin-top:0">Найдено файлов:</h3>';
-        if (p) {
-            html += '<h4>Фото (' + p + '):</h4><ul style="max-height:200px;overflow-y:auto;">' + 
-                json.data.photos.map(f => 
-                    '<li style="margin-bottom:5px;display:flex;justify-content:space-between;">' +
-                    '<a href="/media/photos/' + encodeURIComponent(f) + '" target="_blank">' + f + '</a> ' +
-                    '<button onclick="addPhotoFromScan(\'' + f + '\')" style="background:#27ae60;color:#fff;border:none;border-radius:4px;padding:2px 8px;cursor:pointer;">Добавить</button>' +
-                    '</li>'
-                ).join('') + '</ul>';
-        }
-        if (d) {
-            html += '<h4>Документы (' + d + '):</h4><ul>' + json.data.documents.map(f => '<li>' + f + '</li>').join('') + '</ul>';
-        }
-
-        const modal = document.createElement('div');
-        modal.className = 'quick-preview-modal';
-        modal.style.display = 'flex';
-        modal.innerHTML = '<div class="quick-preview-content">' + html + 
-            '<button style="margin-top:20px;width:100%;padding:10px;background:#e74c3c;color:#fff;border:none;border-radius:8px;cursor:pointer;" onclick="this.closest(\'.quick-preview-modal\').remove()">Закрыть</button></div>';
-        document.body.appendChild(modal);
+        showMessage(`Успешно добавлено: Фото — ${p}, Документов — ${d}`, 'success');
+        
+        // Перезагружаем данные, чтобы они появились в списках
+        await loadData();
         
     } catch (e) {
-        alert('Ошибка сканирования: ' + e.message);
-    }
-};
-
-window.addPhotoFromScan = async function(filename) {
-    try {
-        const res = await fetch(ArchivePaths.api('admin_crud.php'), {
-            method: 'POST',
-            headers: { 
-                'Content-Type': 'application/json', 
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content 
-            },
-            body: JSON.stringify({ action: 'save_photo', payload: { filename: filename, people: [] } })
-        });
-        const json = await res.json();
-        if (!json.ok) throw new Error(json.error);
-        alert('Фото ' + filename + ' добавлено в базу');
-        event.target.closest('li').remove();
-    } catch (e) {
-        alert('Ошибка: ' + e.message);
+        showMessage('Ошибка сканирования: ' + e.message, 'error');
     }
 };
 
