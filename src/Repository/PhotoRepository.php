@@ -40,6 +40,20 @@ class PhotoRepository
         }
     }
 
+    public function softDelete(string $filename): bool {
+        $src = BASE_DIR . '/public/media/photos/' . $filename;
+        $dstDir = BASE_DIR . '/public/media/temp';
+        if (!is_dir($dstDir)) mkdir($dstDir, 0775, true);
+        if (file_exists($src)) rename($src, $dstDir . '/' . $filename);
+        $stmt = $this->pdo->prepare('UPDATE photos SET deleted_at = CURRENT_TIMESTAMP WHERE filename = :filename');
+        $stmt->execute([':filename' => $filename]);
+        // Сбрасываем аватарку у персон, если это фото было основным
+        $this->pdo->prepare('UPDATE persons SET main_photo = NULL WHERE main_photo = :filename')->execute([':filename' => $filename]);
+        return true;
+        $stmt->execute([':filename' => $filename]);
+        return true;
+    }
+
     public function delete(string $filename): bool {
         $stmt = $this->pdo->prepare('DELETE FROM photos WHERE filename = :filename');
         $stmt->execute([':filename' => $filename]);
@@ -57,7 +71,7 @@ class PhotoRepository
             SELECT p.*
             FROM photos p
             JOIN person_photo pp ON p.id = pp.photo_id
-            WHERE pp.person_id = :person_id
+            WHERE pp.person_id = :person_id AND p.deleted_at IS NULL
             ORDER BY p.filename
         ');
         $stmt->execute([':person_id' => $personId]);
@@ -66,7 +80,7 @@ class PhotoRepository
 
     public function findAll(int $offset = 0, int $limit = 200): array
     {
-        $stmt = $this->pdo->prepare('SELECT p.*, (SELECT COUNT(*) FROM person_photo pp WHERE pp.photo_id = p.id) AS person_count FROM photos p ORDER BY p.id LIMIT :limit OFFSET :offset');
+        $stmt = $this->pdo->prepare('SELECT p.*, (SELECT COUNT(*) FROM person_photo pp WHERE pp.photo_id = p.id) AS person_count FROM photos p WHERE p.deleted_at IS NULL ORDER BY p.id LIMIT :limit OFFSET :offset');
         $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
         $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
         $stmt->execute();

@@ -79,7 +79,7 @@ try {
     $pdo = Database::getInstance();
 
     if ($gedcomFp !== null) {
-        $stmt = $pdo->prepare('SELECT legacy_id FROM persons WHERE gedcom_fp = :fp AND legacy_id <> :l LIMIT 1');
+        $stmt = $pdo->prepare('SELECT legacy_id FROM persons WHERE gedcom_fp = :fp AND legacy_id <> :l AND CAST(id AS TEXT) <> :l LIMIT 1');
         $stmt->execute([':fp' => $gedcomFp, ':l' => $legacyId]);
         $owner = $stmt->fetch(PDO::FETCH_ASSOC);
         if ($owner) {
@@ -88,7 +88,7 @@ try {
     }
 
     $pdo->beginTransaction();
-    $stmt = $pdo->prepare('UPDATE persons SET gedcom_id = :x, gedcom_fp = :fp, updated_at = CURRENT_TIMESTAMP WHERE legacy_id = :l');
+    $stmt = $pdo->prepare('UPDATE persons SET gedcom_id = :x, gedcom_fp = :fp, updated_at = CURRENT_TIMESTAMP WHERE legacy_id = :l OR CAST(id AS TEXT) = :l');
     $stmt->execute([':x' => $gedcomId, ':fp' => $gedcomFp, ':l' => $legacyId]);
     $pdo->commit();
 

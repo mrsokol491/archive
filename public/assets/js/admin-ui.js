@@ -33,6 +33,7 @@ function showTab(tabName) {
         if (persons.length > 0 || Object.keys(photosMetadata).length > 0) {
             renderCurrentTab();
         }
+        if (tabName === 'trash' && typeof window.loadTrash === 'function') { window.loadTrash(); }
     }
 }
 

@@ -179,7 +179,7 @@
                     list.innerHTML = data.missing.map(m => (
                         '<li style="padding:10px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;display:flex;justify-content:space-between;align-items:center;">' +
                         '<span><strong>' + esc(m.name) + '</strong> (' + esc(m.xref) + ') · родственников: ' + m.relatives_count + '</span>' +
-                        '<button class="link-row-btn" style="background:#16a34a;" onclick="createFromGedcom(\'' + esc(m.xref) + '\')">Создать и связать</button>' +
+                        '<button class="btn-create-missing" data-xref="' + esc(m.xref) + '">Создать и связать</button>' +
                         '</li>'
                     )).join('');
                 } catch(e) {
@@ -231,5 +231,42 @@
                 linkOne(t.dataset.legacy, t.dataset.xref);
             }
         });
+    });
+
+    // Обработчик для кнопок "Создать и связать" (пропущенные персоны)
+    document.addEventListener('click', async (e) => {
+        const t = e.target;
+        if (t && t.classList && t.classList.contains('btn-create-missing')) {
+            const xref = t.dataset.xref;
+            if (!xref) return;
+            
+            if (!confirm('Создать персону ' + xref + ' в базе и связать?')) return;
+            
+            try {
+                const res = await fetch(apiUrl('create_from_gedcom.php'), {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Accept: 'application/json',
+                        'X-CSRF-TOKEN': csrfToken()
+                    },
+                    body: JSON.stringify({ xref: xref })
+                });
+                const json = await res.json();
+                if (!res.ok || !json.ok) throw new Error(json.error || 'HTTP ' + res.status);
+                
+                notifyWrap('Персона ' + xref + ' создана и связана!', 'success');
+                
+                // Обновляем список пропущенных
+                const btnMissing = document.getElementById('btn-find-missing');
+                if (btnMissing) btnMissing.click();
+                
+                // Обновляем основной кэш админки
+                if (typeof loadData === 'function') await loadData();
+                
+            } catch (e) {
+                notifyWrap('Ошибка создания: ' + e.message, 'error');
+            }
+        }
     });
 })();

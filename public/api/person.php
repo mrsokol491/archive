@@ -37,10 +37,19 @@ try {
 
     // XREF в любом написании: I436, @I436@ (не цифровое — иначе это PK/legacy)
     if ($person === null && !ctype_digit($raw) && preg_match('/^@?[A-Za-z0-9_]+@?$/', $raw)) {
-        $record = GedcomDirectory::findByXref($gedPath, $raw);
-        if ($record !== null) {
-            $person = $personRepo->findByFp($record['fp']);
-            $source = $person !== null ? 'link' : 'gedcom';
+        // 1. Сначала ищем напрямую по gedcom_id (XREF). Это самый надежный способ,
+        //    так как ID не меняется при редактировании персоны.
+        $person = $personRepo->findByGedcomId($raw);
+        
+        if ($person !== null) {
+            $source = 'link';
+        } else {
+            // 2. Если не нашли, ищем по fingerprint (для совместимости или если gedcom_id не проставлен)
+            $record = GedcomDirectory::findByXref($gedPath, $raw);
+            if ($record !== null) {
+                $person = $personRepo->findByFp($record['fp']);
+                $source = $person !== null ? 'link' : 'gedcom';
+            }
         }
     }
 
@@ -50,51 +59,56 @@ try {
         if (is_array($person)) { $person['gedcom_xref'] = '@' . trim($raw, '@') . '@'; }
     }
 
-    if ($person !== null && $source === 'link') {
-        $person['source'] = 'link';
+    if ($person !== null) {
+        // Если у персоны есть любая связь с GEDCOM, мы должны попытаться слить данные
+        $hasGedcomLink = !empty($person['gedcom_id']) || !empty($person['gedcom_fp']);
 
-        // Объединение: пустые поля БД дополняем датами из GEDCOM (БД всегда приоритетнее)
-        $record = GedcomDirectory::findByXref($gedPath, (string)($person['gedcom_id'] ?? ''));
-        if ($record === null && !empty($person['gedcom_fp'])) {
-            foreach (GedcomDirectory::listFromFile($gedPath) as $candidate) {
-                if ($candidate['fp'] === $person['gedcom_fp']) {
-                    $record = $candidate;
-                    break;
+        if ($hasGedcomLink || $source === 'link') {
+            $person['source'] = 'link';
+
+            // Объединение: пустые поля БД дополняем данными из GEDCOM (БД всегда приоритетнее)
+            $record = GedcomDirectory::findByXref($gedPath, (string)($person['gedcom_id'] ?? ''));
+            if ($record === null && !empty($person['gedcom_fp'])) {
+                foreach (GedcomDirectory::listFromFile($gedPath) as $candidate) {
+                    if ($candidate['fp'] === $person['gedcom_fp']) {
+                        $record = $candidate;
+                        break;
+                    }
                 }
             }
+            if ($record !== null) {
+                // Даты и места: пустые поля БД дополняем из GEDCOM
+                $pairs = [
+                    'birth'       => 'birth_date',
+                    'birth_place' => 'birth_place',
+                    'death'       => 'death_date',
+                    'death_place' => 'death_place',
+                ];
+                foreach ($pairs as $gedField => $dbField) {
+                    $dbValue = trim((string)($person[$dbField] ?? ''));
+                    $gedValue = trim((string)($record[$gedField] ?? ''));
+                    if ($dbValue === '' && $gedValue !== '') {
+                        $person[$dbField] = $gedValue;
+                    }
+                }
+
+                $dbGender = (string)($person['gender'] ?? '');
+                if (($dbGender === '' || $dbGender === 'unknown') && !empty($record['sex'])) {
+                    $person['gender'] = $record['sex'] === 'M' ? 'male' : ($record['sex'] === 'F' ? 'female' : 'unknown');
+                }
+
+                // Фотографии из GEDCOM
+                if (!empty($record['photo_urls'])) {
+                    $urls = array_values(array_filter($record['photo_urls'], static fn($u) => is_string($u) && $u !== ''));
+                    if ($urls !== []) {
+                        $person['gedcom_photo_urls'] = $urls;
+                    }
+                }
+            }
+            $person['gedcom_xref'] = is_array($record ?? null) ? (string)$record['id'] : (string)($person['gedcom_id'] ?? '');
+        } else {
+            $person['source'] = $source === 'gedcom' ? 'gedcom' : 'json';
         }
-        if ($record !== null) {
-            // Даты и места: пустые поля БД дополняем из GEDCOM (БД приоритетнее)
-            $pairs = [
-                'birth'       => 'birth_date',
-                'birth_place' => 'birth_place',
-                'death'       => 'death_date',
-                'death_place' => 'death_place',
-            ];
-            foreach ($pairs as $gedField => $dbField) {
-                $dbValue = trim((string)($person[$dbField] ?? ''));
-                $gedValue = trim((string)($record[$gedField] ?? ''));
-                if ($dbValue === '' && $gedValue !== '') {
-                    $person[$dbField] = $gedValue;
-                }
-            }
-
-            $dbGender = (string)($person['gender'] ?? '');
-            if (($dbGender === '' || $dbGender === 'unknown') && !empty($record['sex'])) {
-                $person['gender'] = $record['sex'] === 'M' ? 'male' : ($record['sex'] === 'F' ? 'female' : 'unknown');
-            }
-
-            // Фотографии из GEDCOM (обычно HTTP-URL, ещё не скачаны): отдаём на фронт
-            if (!empty($record['photo_urls'])) {
-                $urls = array_values(array_filter($record['photo_urls'], static fn($u) => is_string($u) && $u !== ''));
-                if ($urls !== []) {
-                    $person['gedcom_photo_urls'] = $urls;
-                }
-            }
-        }
-        $person['gedcom_xref'] = is_array($record ?? null) ? (string)$record['id'] : (string)($person['gedcom_id'] ?? '');
-    } elseif ($person !== null) {
-        $person['source'] = $source === 'gedcom' ? 'gedcom' : 'json';
     }
 
     if (!$person) {
@@ -108,9 +122,14 @@ try {
     $photos = $id > 0 ? (new PhotoRepository())->findByPersonId($id) : [];
     $documents = $id > 0 ? (new DocumentRepository())->findByPersonId($id) : [];
 
-    // Защита от GEDCOM-ссылок, сохранённых в main_photo по ошибке
+    // Защита от GEDCOM-ссылок и битых путей в main_photo
     if (str_starts_with((string)($person['main_photo'] ?? ''), 'http')) {
         $person['main_photo'] = '';
+    } elseif (!empty($person['main_photo'])) {
+        $localFile = dirname(__DIR__) . '/media/photos/' . $person['main_photo'];
+        if (!file_exists($localFile)) {
+            $person['main_photo'] = ''; // Файла нет (удален или перенесен)
+        }
     }
 
     // Автоскачивание фото из GEDCOM (если нет локальных и main_photo пуст)

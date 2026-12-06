@@ -65,8 +65,8 @@ try {
 
     $pdo->beginTransaction();
     $stmtFind = $pdo->prepare("SELECT id, legacy_id FROM persons WHERE legacy_id = :l LIMIT 1");
-    $stmtFpCheck = $pdo->prepare("SELECT legacy_id FROM persons WHERE gedcom_fp = :fp AND legacy_id <> :l LIMIT 1");
-    $stmtUpdate = $pdo->prepare("UPDATE persons SET gedcom_id = :x, gedcom_fp = :fp, updated_at = CURRENT_TIMESTAMP WHERE legacy_id = :l");
+    $stmtFpCheck = $pdo->prepare("SELECT legacy_id FROM persons WHERE gedcom_fp = :fp AND legacy_id <> :l AND CAST(id AS TEXT) <> :l LIMIT 1");
+    $stmtUpdate = $pdo->prepare("UPDATE persons SET gedcom_id = :x, gedcom_fp = :fp, updated_at = CURRENT_TIMESTAMP WHERE legacy_id = :l OR CAST(id AS TEXT) = :l");
 
     foreach ($pairs as $idx => $pair) {
         if (!is_array($pair)) {

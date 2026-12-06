@@ -827,3 +827,23 @@ ADMIN.CSS - ПАНЕЛЬ АДМИНИСТРАТОРА
   cursor: pointer;
 }
 .link-row-btn:hover { background: var(--primary-700, #16295e); }
+
+/* Кнопка создания пропущенной персоны из GEDCOM */
+.btn-create-missing {
+  padding: 6px 14px;
+  border: none;
+  border-radius: 6px;
+  background: #16a34a;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.1s;
+  white-space: nowrap;
+}
+.btn-create-missing:hover {
+  background: #15803d;
+}
+.btn-create-missing:active {
+  transform: scale(0.98);
+}

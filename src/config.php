@@ -116,7 +116,7 @@ function getArchiveData(): array
         ];
     }
     $photosMetadata = [];
-    foreach ($pdo->query('SELECT filename FROM photos ORDER BY id') as $p) {
+    foreach ($pdo->query('SELECT filename FROM photos WHERE deleted_at IS NULL ORDER BY id') as $p) {
         $photosMetadata[$p['filename']] = [];
     }
     foreach ($pdo->query('SELECT p.filename, pr.legacy_id FROM person_photo pp JOIN photos p ON p.id = pp.photo_id JOIN persons pr ON pr.id = pp.person_id') as $row) {
@@ -125,7 +125,7 @@ function getArchiveData(): array
         }
     }
     $documentsMetadata = [];
-    foreach ($pdo->query('SELECT * FROM documents ORDER BY id') as $d) {
+    foreach ($pdo->query('SELECT * FROM documents WHERE deleted_at IS NULL ORDER BY id') as $d) {
         $documentsMetadata[$d['filename']] = [
             'title' => (string) ($d['title'] ?? ''),
             'type' => (string) ($d['type'] ?? ''),

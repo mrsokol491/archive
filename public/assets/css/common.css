@@ -172,3 +172,16 @@ main { flex: 1 0 auto; }
     padding: 2px;
     background: #fffdf8;
 }
+
+/* P11: полноэкранная карточка персоны */
+.person-page-main {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 24px;
+    box-sizing: border-box;
+}
+.person-page .person-wrap {
+    margin: 0 auto;
+    max-width: 100%;
+}

@@ -43,6 +43,16 @@ class DocumentRepository
         }
     }
 
+    public function softDelete(string $filename): bool {
+        $src = BASE_DIR . '/public/media/documents/' . $filename;
+        $dstDir = BASE_DIR . '/public/media/temp';
+        if (!is_dir($dstDir)) mkdir($dstDir, 0775, true);
+        if (file_exists($src)) rename($src, $dstDir . '/' . $filename);
+        $stmt = $this->pdo->prepare('UPDATE documents SET deleted_at = CURRENT_TIMESTAMP WHERE filename = :filename');
+        $stmt->execute([':filename' => $filename]);
+        return true;
+    }
+
     public function delete(string $filename): bool {
         $stmt = $this->pdo->prepare('DELETE FROM documents WHERE filename = :filename');
         $stmt->execute([':filename' => $filename]);
@@ -60,7 +70,7 @@ class DocumentRepository
             SELECT d.*
             FROM documents d
             JOIN person_document pd ON d.id = pd.document_id
-            WHERE pd.person_id = :person_id
+            WHERE pd.person_id = :person_id AND d.deleted_at IS NULL
             ORDER BY d.filename
         ');
         $stmt->execute([':person_id' => $personId]);
@@ -76,7 +86,7 @@ class DocumentRepository
 
     public function findRelatedPersons(string $filename): array
     {
-        $stmt = $this->pdo->prepare('SELECT p.id, p.legacy_id, p.last_name, p.first_name, p.middle_name FROM persons p JOIN person_document pd ON p.id = pd.person_id JOIN documents d ON d.id = pd.document_id WHERE d.filename = :filename ORDER BY p.last_name, p.first_name');
+        $stmt = $this->pdo->prepare('SELECT p.id, p.legacy_id, p.last_name, p.first_name, p.middle_name FROM persons p JOIN person_document pd ON p.id = pd.person_id JOIN documents d ON d.id = pd.document_id WHERE d.filename = :filename AND d.deleted_at IS NULL ORDER BY p.last_name, p.first_name');
         $stmt->execute([':filename' => $filename]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }

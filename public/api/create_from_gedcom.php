@@ -33,8 +33,9 @@ try {
     $record = GedcomDirectory::findByXref($gedPath, $xref);
     if (!$record) $fail(404, 'GEDCOM person not found', 'NOT_FOUND');
 
+    $legacyId = trim($record['id'], '@');
     $payload = [
-        'id' => '',
+        'id' => $legacyId,
         'lastName' => $record['surname'] ?: 'Неизвестно',
         'firstName' => $record['given'] ?: 'Неизвестно',
         'middleName' => '',
@@ -50,12 +51,11 @@ try {
     $pr = new PersonRepository();
     $newId = $pr->upsert($payload);
 
-    // Сразу проставляем gedcom_fp
     $pdo = Database::getInstance();
     $stmt = $pdo->prepare('UPDATE persons SET gedcom_fp = :fp WHERE id = :id');
     $stmt->execute([':fp' => $record['fp'], ':id' => $newId]);
 
-    echo json_encode(['ok' => true, 'data' => ['id' => $newId, 'legacy_id' => '']], JSON_UNESCAPED_UNICODE);
+    echo json_encode(['ok' => true, 'data' => ['id' => $newId, 'legacy_id' => $legacyId]], JSON_UNESCAPED_UNICODE);
 } catch (Throwable $e) {
-    $fail(500, 'DB error', 'DB_ERROR');
+    $fail(500, 'DB error: ' . $e->getMessage(), 'DB_ERROR');
 }

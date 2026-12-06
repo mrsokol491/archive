@@ -7,6 +7,7 @@ $pageJs = 'person-page.js';
 $pageJsModule = true;
 $pageClass = 'person-page';
 
+$pageMainClass = 'person-page-main';
 require_once __DIR__ . '/../src/Support/header.php';
 ?>
 <section class="person-wrap">

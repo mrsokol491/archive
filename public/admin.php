@@ -41,6 +41,7 @@ $docsCount = count($data['documentsMetadata']);
             <li><a href="#" onclick="showTab('linking'); return false;">🔗 Связывание</a></li>
             <li><a href="#" onclick="showTab('forms'); return false;">✏️ Формы</a></li>
             <li><a href="#" onclick="showTab('import-export'); return false;">📥 Импорт/Экспорт</a></li>
+            <li><a href="#" onclick="showTab('trash'); return false;">🗑️ Корзина</a></li>
         </ul>
     </nav>
 
@@ -345,7 +346,15 @@ $docsCount = count($data['documentsMetadata']);
         </div>
     </section>
 
-        <section id="tab-import-export" class="admin-section tab-content">
+        <!-- Раздел: Корзина -->
+    <section id="tab-trash" class="admin-section tab-content">
+        <h2>🗑️ Корзина</h2>
+        <p>Файлы, удаленные из админки, перемещаются сюда. Вы можете восстановить их или удалить навсегда.</p>
+        <div id="trash-list" class="data-grid">
+            <div class="loading">Загрузка...</div>
+        </div>
+    </section>
+    <section id="tab-import-export" class="admin-section tab-content">
         <h2>📥 Импорт / 📤 Экспорт данных</h2>
         <div class="import-export-actions">
             <div class="import-export-button" style="border-color: #6366f1; background: #eef2ff;">

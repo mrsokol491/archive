@@ -232,3 +232,85 @@ window.importGedcomPhotos = async function() {
         btn.disabled = false;
     }
 };
+
+// ==================== КОРЗИНА ====================
+window.loadTrash = async function() {
+    const container = document.getElementById('trash-list');
+    if (!container) return;
+    container.innerHTML = '<div style="padding:20px;text-align:center;">Загрузка...</div>';
+
+    try {
+        const res = await fetch(ArchivePaths.api('trash.php?action=list'));
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error);
+
+        if (json.data.photos.length === 0 && json.data.documents.length === 0) {
+            container.innerHTML = '<div style="padding:20px;text-align:center;color:#666;">Корзина пуста</div>';
+            return;
+        }
+
+        let html = '';
+        json.data.photos.forEach(p => {
+            html += `
+                <div class="grid-item" style="opacity:0.8; border-color:#f87171;">
+                    <div class="item-title">📸 ${p.filename}</div>
+                    <div class="item-meta" style="color:#dc2626;">Удалено: ${p.deleted_at}</div>
+                    <div class="item-actions" style="display:flex; gap:8px;">
+                        <button class="edit-button" style="background:#dcfce7; color:#166534;" onclick="restoreTrashItem('photo', '${p.filename}')">♻️ Восстановить</button>
+                        <button class="delete-button" onclick="deleteTrashItem('photo', '${p.filename}')">❌ Удалить навсегда</button>
+                    </div>
+                </div>`;
+        });
+
+        json.data.documents.forEach(d => {
+            html += `
+                <div class="grid-item" style="opacity:0.8; border-color:#f87171;">
+                    <div class="item-title">📄 ${d.title || d.filename}</div>
+                    <div class="item-meta" style="color:#dc2626;">Удалено: ${d.deleted_at}</div>
+                    <div class="item-actions" style="display:flex; gap:8px;">
+                        <button class="edit-button" style="background:#dcfce7; color:#166534;" onclick="restoreTrashItem('document', '${d.filename}')">♻️ Восстановить</button>
+                        <button class="delete-button" onclick="deleteTrashItem('document', '${d.filename}')">❌ Удалить навсегда</button>
+                    </div>
+                </div>`;
+        });
+
+        container.innerHTML = html;
+    } catch (e) {
+        container.innerHTML = '<div style="color:red; padding:20px;">Ошибка: ' + e.message + '</div>';
+    }
+};
+
+window.restoreTrashItem = async function(type, filename) {
+    if (!confirm('Восстановить ' + filename + '?')) return;
+    try {
+        const res = await fetch(ArchivePaths.api('trash.php?action=restore'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ type, filename })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error);
+        showMessage('Файл восстановлен', 'success');
+        loadTrash();
+        await loadData();
+    } catch (e) {
+        showMessage(e.message, 'error');
+    }
+};
+
+window.deleteTrashItem = async function(type, filename) {
+    if (!confirm('Удалить файл ' + filename + ' НАВСЕГДА? Это действие необратимо.')) return;
+    try {
+        const res = await fetch(ArchivePaths.api('trash.php?action=delete_permanently'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ type, filename })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error);
+        showMessage('Удалено навсегда', 'success');
+        loadTrash();
+    } catch (e) {
+        showMessage(e.message, 'error');
+    }
+};

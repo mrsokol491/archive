@@ -75,7 +75,7 @@ try {
     if ($action === 'delete_photo') {
         $filename = trim((string)($payload['filename'] ?? ''));
         if ($filename === '') $fail(400, 'filename required', 'INVALID_PAYLOAD');
-        $phr->delete($filename);
+        $phr->softDelete($filename);
         $pdo->commit();
         echo json_encode(['ok' => true], JSON_UNESCAPED_UNICODE);
         exit;
@@ -95,7 +95,7 @@ try {
     if ($action === 'delete_document') {
         $filename = trim((string)($payload['filename'] ?? ''));
         if ($filename === '') $fail(400, 'filename required', 'INVALID_PAYLOAD');
-        $dr->delete($filename);
+        $dr->softDelete($filename);
         $pdo->commit();
         echo json_encode(['ok' => true], JSON_UNESCAPED_UNICODE);
         exit;
