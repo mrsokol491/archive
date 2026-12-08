@@ -30,7 +30,6 @@ $docsCount = count($data['documentsMetadata']);
 <main class="container">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
         <h1>🛠️ Админ-панель архива</h1>
-        <a href="index.php" class="btn-back">К архиву</a>
     </div>
 
     <nav class="admin-nav">

@@ -64,8 +64,15 @@ try {
 
     if ($action === 'save_photo') {
         $filename = trim((string)($payload['filename'] ?? ''));
+        $oldFilename = trim((string)($payload['old_filename'] ?? ''));
         $people = $payload['people'] ?? [];
         if ($filename === '' || !is_array($people)) $fail(400, 'Invalid photo payload', 'INVALID_PAYLOAD');
+        
+        // Переименование если имя изменилось
+        if ($oldFilename !== '' && $oldFilename !== $filename) {
+            $phr->rename($oldFilename, $filename);
+        }
+        
         $phr->upsert($filename, $people);
         $pdo->commit();
         echo json_encode(['ok' => true], JSON_UNESCAPED_UNICODE);

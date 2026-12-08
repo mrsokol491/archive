@@ -123,42 +123,41 @@ function updateDatePlaceholder(type) {
 }
 
 // ==================== ВАЛИДАЦИЯ ИМЕНИ ФАЙЛА ====================
-function validateFilename(filename) {
+function validatePhotoFilename(filename) {
     if (!filename || filename.trim() === '') {
         return { valid: false, message: 'Имя файла не может быть пустым' };
     }
-    
-    // Проверка на допустимые символы (кириллица, латиница, цифры, дефис, подчеркивание, точка)
-    const validPattern = /^[a-zA-Z0-9_\-\.\u0400-\u04FF]+$/;
+    const validPattern = /^[a-zA-Z0-9_\-\.\u0400-\u04FF ]+$/;
     if (!validPattern.test(filename)) {
-        return { 
-            valid: false, 
-            message: 'Имя файла содержит недопустимые символы. Разрешены: буквы (рус/анг), цифры, дефис, подчеркивание, точка' 
-        };
+        return { valid: false, message: 'Имя файла содержит недопустимые символы. Разрешены: буквы, цифры, дефис, подчеркивание, точка, пробел' };
     }
-
-    // Проверка длины
-    const maxLength = 100;
-    if (filename.length > maxLength) {
-        return { 
-            valid: false, 
-            message: `Имя файла слишком длинное (макс. ${maxLength} символов)` 
-        };
+    if (filename.length > 100) {
+        return { valid: false, message: 'Имя файла слишком длинное (макс. 100 символов)' };
     }
-
-    // Проверка на расширение
-    const validExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.bmp', '.webp', '.pdf', '.doc', '.docx', '.txt'];
-    const hasValidExtension = validExtensions.some(ext => filename.toLowerCase().endsWith(ext));
-    if (!hasValidExtension) {
-        return { 
-            valid: false, 
-            message: 'Недопустимое расширение файла. Разрешены: jpg, jpeg, png, gif, bmp, webp, pdf, doc, docx, txt' 
-        };
+    const validExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp'];
+    if (!validExtensions.some(ext => filename.toLowerCase().endsWith(ext))) {
+        return { valid: false, message: 'Недопустимое расширение. Разрешены: jpg, jpeg, png, gif, webp, bmp' };
     }
-
     return { valid: true, message: '' };
 }
 
+function validateDocumentFilename(filename) {
+    if (!filename || filename.trim() === '') {
+        return { valid: false, message: 'Имя файла не может быть пустым' };
+    }
+    const validPattern = /^[a-zA-Z0-9_\-\.\u0400-\u04FF ]+$/;
+    if (!validPattern.test(filename)) {
+        return { valid: false, message: 'Имя файла содержит недопустимые символы. Разрешены: буквы, цифры, дефис, подчеркивание, точка, пробел' };
+    }
+    if (filename.length > 100) {
+        return { valid: false, message: 'Имя файла слишком длинное (макс. 100 символов)' };
+    }
+    const validExtensions = ['.pdf', '.doc', '.docx', '.txt'];
+    if (!validExtensions.some(ext => filename.toLowerCase().endsWith(ext))) {
+        return { valid: false, message: 'Недопустимое расширение. Разрешены: pdf, doc, docx, txt' };
+    }
+    return { valid: true, message: '' };
+}
 // ==================== СОХРАНЕНИЕ ПЕРСОНЫ ====================
 async function savePerson() {
     const lastName = document.getElementById('lastName').value.trim();
@@ -178,7 +177,7 @@ async function savePerson() {
 
     // Валидация имени фото, если указано
     if (mainPhoto) {
-        const validation = validateFilename(mainPhoto);
+        const validation = validatePhotoFilename(mainPhoto);
         if (!validation.valid) {
             showMessage(`Ошибка в имени фото: ${validation.message}`, 'error');
             return;
@@ -266,7 +265,7 @@ async function savePhoto() {
         return;
     }
 
-    const validation = validateFilename(photoFilename);
+    const validation = validatePhotoFilename(photoFilename);
     if (!validation.valid) {
         showMessage(`Ошибка: ${validation.message}`, 'error');
         return;
@@ -282,7 +281,7 @@ async function savePhoto() {
 
     try {
         // 1. Отправляем на сервер
-        await apiCrud('save_photo', { filename: photoFilename, people: selectedPersonIds });
+        await apiCrud('save_photo', { filename: photoFilename, old_filename: editingPhotoFilename || '', people: selectedPersonIds });
 
         // 2. Обновляем локальное состояние
         if (editingPhotoFilename) {
@@ -344,7 +343,7 @@ async function saveDocument() {
     }
 
     // Валидация имени файла
-    const validation = validateFilename(documentFilename);
+    const validation = validateDocumentFilename(documentFilename);
     if (!validation.valid) {
         showMessage(`Ошибка: ${validation.message}`, 'error');
         return;
@@ -420,7 +419,8 @@ async function saveDocument() {
 
 // ==================== ЭКСПОРТ ГЛОБАЛЬНЫХ ФУНКЦИЙ ====================
 window.updateDatePlaceholder = updateDatePlaceholder;
-window.validateFilename = validateFilename;
+window.validatePhotoFilename = validatePhotoFilename;
+window.validateDocumentFilename = validateDocumentFilename;
 window.savePerson = savePerson;
 window.savePhoto = savePhoto;
 window.saveDocument = saveDocument;

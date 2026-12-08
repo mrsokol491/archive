@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Repository;
@@ -40,29 +41,44 @@ class PhotoRepository
         }
     }
 
-    public function softDelete(string $filename): bool {
+    public function rename(string $oldFilename, string $newFilename): bool
+    {
+        if ($oldFilename === $newFilename) {
+            return true;
+        }
+
+        $src = BASE_DIR . '/public/media/photos/' . $oldFilename;
+        $dst = BASE_DIR . '/public/media/photos/' . $newFilename;
+
+        if (file_exists($src) && !file_exists($dst)) {
+            rename($src, $dst);
+        }
+
+        $stmt = $this->pdo->prepare('UPDATE photos SET filename = :new WHERE filename = :old');
+        $stmt->execute([':new' => $newFilename, ':old' => $oldFilename]);
+
+        $stmt = $this->pdo->prepare('UPDATE persons SET main_photo = :new WHERE main_photo = :old');
+        $stmt->execute([':new' => $newFilename, ':old' => $oldFilename]);
+
+        return true;
+    }
+
+    public function softDelete(string $filename): bool
+    {
         $src = BASE_DIR . '/public/media/photos/' . $filename;
         $dstDir = BASE_DIR . '/public/media/temp';
         if (!is_dir($dstDir)) mkdir($dstDir, 0775, true);
         if (file_exists($src)) rename($src, $dstDir . '/' . $filename);
         $stmt = $this->pdo->prepare('UPDATE photos SET deleted_at = CURRENT_TIMESTAMP WHERE filename = :filename');
         $stmt->execute([':filename' => $filename]);
-        // Сбрасываем аватарку у персон, если это фото было основным
-        $this->pdo->prepare('UPDATE persons SET main_photo = NULL WHERE main_photo = :filename')->execute([':filename' => $filename]);
-        return true;
+        $stmt = $this->pdo->prepare('UPDATE persons SET main_photo = NULL WHERE main_photo = :filename');
         $stmt->execute([':filename' => $filename]);
         return true;
-    }
-
-    public function delete(string $filename): bool {
-        $stmt = $this->pdo->prepare('DELETE FROM photos WHERE filename = :filename');
-        $stmt->execute([':filename' => $filename]);
-        return $stmt->rowCount() > 0;
     }
 
     public function count(): int
     {
-        return (int) $this->pdo->query('SELECT COUNT(*) FROM photos')->fetchColumn();
+        return (int)$this->pdo->query('SELECT COUNT(*) FROM photos WHERE deleted_at IS NULL')->fetchColumn();
     }
 
     public function findByPersonId(int $personId): array
