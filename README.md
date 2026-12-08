@@ -1,11 +1,11 @@
 # Archive
 > Семейный онлайн-архив: карточки персон, галереи фотографий и документов с метаданными, визуализация родословного древа по GEDCOM, админ-панель для ведения данных. Проект рассчитан на работу в домашней сети (LAN).
 
-![PHP](https://img.shields.io/badge/PHP-8.3%2B-blue)
-![GitProject](https://img.shields.io/badge/GitProject-v0.1.18-green)
-![Version](https://img.shields.io/badge/Version-v0.0.1-orange)
+![PHP](https://badge.containerapps.ru/PHP-8.3%2B-blue)
+![GitProject](https://badge.containerapps.ru/GitProject-v0.1.18-green?style=plastic)
+![Version](https://badge.containerapps.ru/Version-v0.0.1-orange)
 
-**Владелец:** ![https://vk.com/sokol491](https://img.shields.io/badge/sokol491-blue?logo=vk)
+**Владелец:** ![VK](https://badge.containerapps.ru/sokol491-blue-vk)
 
 # Возможности
 
