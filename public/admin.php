@@ -7,6 +7,7 @@ require_once __DIR__ . '/../src/auth.php';
 $pageTitle = 'Админ-панель';
 $pageClass = 'admin-page';
 $pageJsList = [
+    'vendor/heic2any.min.js',
     'admin-paths.js',
     'admin-core.js',
     'admin-data.js',
@@ -286,6 +287,11 @@ $docsCount = count($data['documentsMetadata']);
             <!-- Форма 2: Фотография -->
             <div class="form-section" style="margin-bottom: 30px; padding: 20px; border: 1px solid #ddd; border-radius: 8px;">
                 <h2 id="photoFormTitle">Добавить новую фотографию</h2>
+                <div style="margin-bottom:15px;">
+                    <label for="photoFileUpload">Загрузить файл (HEIC/JPEG/PNG):</label>
+                    <input type="file" id="photoFileUpload" accept=".heic,.jpg,.jpeg,.png,.gif,.webp,.bmp" style="width:100%;padding:8px;border:1px solid #ccc;border-radius:4px;">
+                    <small style="color:#666;">HEIC-файлы конвертируются автоматически в JPEG</small>
+                </div>
                 <form id="addPhotoForm" onsubmit="event.preventDefault(); savePhoto();">
                     <div style="margin-bottom: 15px;">
                         <label for="photoFilename">Имя файла фото *</label>
@@ -362,7 +368,7 @@ $docsCount = count($data['documentsMetadata']);
                 <button id="btn-import-gedcom-photos" class="filter-button" style="background: #6366f1;" onclick="importGedcomPhotos()">Импортировать фото</button>
             </div>
             <div class="import-export-button" style="border-color: #f59e0b; background: #fff7ed;">
-                <h3>📂 Сканировать папки Doc/</h3>
+                <h3>📂 Сканировать медиа-папки</h3>
                 <p>Найти файлы в Doc/photos и Doc/documents, которых нет в базе, и добавить их вручную.</p>
                 <button class="filter-button" style="background: #f59e0b;" onclick="scanUnindexedFiles()">Сканировать</button>
             </div>

@@ -134,9 +134,9 @@ function validatePhotoFilename(filename) {
     if (filename.length > 100) {
         return { valid: false, message: 'Имя файла слишком длинное (макс. 100 символов)' };
     }
-    const validExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp'];
+    const validExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp', '.heic'];
     if (!validExtensions.some(ext => filename.toLowerCase().endsWith(ext))) {
-        return { valid: false, message: 'Недопустимое расширение. Разрешены: jpg, jpeg, png, gif, webp, bmp' };
+        return { valid: false, message: 'Недопустимое расширение. Разрешены: jpg, jpeg, png, gif, webp, bmp, heic' };
     }
     return { valid: true, message: '' };
 }
@@ -259,6 +259,61 @@ async function savePerson() {
 
 // ==================== СОХРАНЕНИЕ ФОТО ====================
 async function savePhoto() {
+    const fileInput = document.getElementById('photoFileUpload');
+    const hasFile = fileInput && fileInput.files[0];
+    const convertedMeta = fileInput?.dataset.convertedFile ? JSON.parse(fileInput.dataset.convertedFile) : null;
+
+    // Если загружается новый файл — отправляем multipart
+    if (hasFile && convertedMeta) {
+        const photoFilename = convertedMeta.name;
+        const validation = validatePhotoFilename(photoFilename);
+        if (!validation.valid) {
+            showMessage(`Ошибка: ${validation.message}`, 'error');
+            return;
+        }
+
+        const selectedPersonCheckboxes = document.querySelectorAll('#photoPersonsList input[type="checkbox"]:checked');
+        const selectedPersonIds = Array.from(selectedPersonCheckboxes).map(cb => String(cb.value));
+
+        if (selectedPersonIds.length === 0) {
+            showMessage('Выберите хотя бы одну персону на фото', 'error');
+            return;
+        }
+
+        try {
+            const formData = new FormData();
+            formData.append('action', 'upload_photo');
+            formData.append('filename', photoFilename);
+            formData.append('people', JSON.stringify(selectedPersonIds));
+            if (convertedMeta && convertedMeta.sourceName) {
+                formData.append('delete_source', convertedMeta.sourceName);
+            }
+            formData.append('file', fileInput.files[0], photoFilename);
+
+            const res = await fetch(ArchivePaths.api('upload_photo.php'), {
+                method: 'POST',
+                headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
+                body: formData
+            });
+            const json = await res.json();
+            if (!res.ok || !json.ok) throw new Error(json.error || 'HTTP ' + res.status);
+
+            photosMetadata[photoFilename] = selectedPersonIds;
+            photosMap.set(photoFilename, selectedPersonIds);
+            showMessage('Фото загружено и сохранено: ' + photoFilename, 'success');
+            editingPhotoFilename = null;
+            fileInput.value = '';
+            fileInput.dataset.convertedFile = '';
+            saveToLocalStorage();
+            renderPhotosList();
+            return;
+        } catch (err) {
+            showMessage('Ошибка загрузки: ' + err.message, 'error');
+            return;
+        }
+    }
+
+    // Стандартная логика (без загрузки файла)
     const photoFilename = document.getElementById('photoFilename').value.trim();
     if (!photoFilename) {
         showMessage('Укажите имя файла фото', 'error');
@@ -423,4 +478,57 @@ window.validatePhotoFilename = validatePhotoFilename;
 window.validateDocumentFilename = validateDocumentFilename;
 window.savePerson = savePerson;
 window.savePhoto = savePhoto;
+
+// ==================== ЗАГРУЗКА И КОНВЕРТАЦИЯ HEIC ====================
+document.addEventListener('DOMContentLoaded', () => {
+    const fileInput = document.getElementById('photoFileUpload');
+    const filenameInput = document.getElementById('photoFilename');
+    if (!fileInput || !filenameInput) return;
+
+    fileInput.addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const ext = file.name.split('.').pop().toLowerCase();
+        if (ext === 'heic') {
+            if (typeof heic2any === 'undefined') {
+                showMessage('Библиотека heic2any не загружена', 'error');
+                return;
+            }
+            showMessage('Конвертация HEIC...', 'info');
+            if (window.AdminProgress) window.AdminProgress.indeterminate('Конвертация HEIC', file.name);
+            try {
+                const baseName = file.name.replace(/\.heic$/i, '');
+                const newFilename = baseName + '.jpg';
+                const jpegFile = await window.convertHeicToJpeg(file, newFilename);
+                
+                // Сохраняем в data-атрибут для отправки
+                fileInput.dataset.convertedFile = JSON.stringify({
+                    name: newFilename,
+                    size: jpegFile.size,
+                    type: 'image/jpeg',
+                    sourceName: file.name
+                });
+                
+                filenameInput.value = newFilename;
+                showMessage('HEIC конвертирован в JPEG: ' + newFilename, 'success');
+                if (window.AdminProgress) {
+                    window.AdminProgress.finish('HEIC конвертирован: ' + newFilename);
+                    setTimeout(() => window.AdminProgress.hide(), 2500);
+                }
+            } catch (err) {
+                showMessage('Ошибка конвертации HEIC: ' + err.message, 'error');
+                if (window.AdminProgress) {
+                    window.AdminProgress.error(err.message);
+                    window.AdminProgress.finish('Ошибка конвертации HEIC');
+                }
+            }
+        } else {
+            // Обычный файл — просто подставляем имя
+            filenameInput.value = file.name;
+            fileInput.dataset.convertedFile = '';
+        }
+    });
+});
+
 window.saveDocument = saveDocument;
