@@ -1,5 +1,5 @@
 {
-  "name": "Archive",
+  "name": "Семейный архив",
   "version": "0.0.2",
   "description": "Семейный онлайн-архив: карточки персон, галереи фотографий и документов.",
   "icon": "public/favicon.ico",
@@ -7,5 +7,5 @@
   "tags": ["архив", "семейная"],
   "screenshots": ["screenshots/1.png"],
   "author": "Sokol491",
-  "homepage": "https://example.com"
+  "homepage": ""
 }
